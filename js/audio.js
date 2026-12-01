@@ -206,6 +206,15 @@
     metal: t => { tone(t, 880, 0.5, { type: 'triangle', vol: 0.05 }); tone(t, 1390, 0.35, { vol: 0.025 }); },
     cloth: t => noise(t, 0.3, { vol: 0.12, type: 'lowpass', f: 700, a: 0.04 }),
     ceramic: t => { tone(t, 1480, 0.3, { vol: 0.05 }); tone(t, 2230, 0.2, { vol: 0.03 }); },
+    // brass hand bell, one muffled swing
+    bell: t => [0, 0.32].forEach((d, i) => { tone(t + d, 1245, 1.6, { type: 'triangle', vol: 0.035 - i * 0.012 }); tone(t + d, 3010, 0.9, { vol: 0.012 - i * 0.004 }); }),
+    // distant tinny march fragment from a schoolyard horn speaker (original, not a real anthem)
+    speaker: t => {
+      noise(t, 2.6, { vol: 0.02, f: 2200, q: 0.8, a: 0.2 });
+      [67, 67, 72, 72, 76, 74, 72, 67].forEach((m, i) => tone(t + 0.3 + i * 0.26, mtof(m), 0.22, { type: 'square', vol: 0.006 }));
+    },
+    // someone beating a carpet in the courtyard
+    thump: t => [0, 0.55, 1.1, 1.9, 2.45].forEach(d => { noise(t + d, 0.09, { vol: 0.09, type: 'lowpass', f: 260 }); tone(t + d, 70, 0.1, { vol: 0.04 }); }),
     clue: t => { tone(t, mtof(79), 0.9, { vol: 0.045 }); tone(t + 0.14, mtof(84), 1.2, { vol: 0.04 }); },
     reveal: t => { tone(t, mtof(36), 3, { vol: 0.12, a: 1.5 }); tone(t, mtof(43), 3, { vol: 0.07, a: 1.8 });
       [84, 88, 91].forEach((m, i) => tone(t + 1.2 + i * 0.35, mtof(m), 2.5, { vol: 0.03 })); },

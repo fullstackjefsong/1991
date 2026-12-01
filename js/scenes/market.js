@@ -73,6 +73,17 @@
       },
       Q.phoneHotspot('market', 828),
       {
+        id: 'granny', name: L('推小车的老奶奶', 'Grandmother with a handcart'), x: 862, y: 290, w: 52, h: 118, walkX: 885, sfx: 'talk',
+        use(g) {
+          g.say([
+            L('老奶奶的小推车上捆着三颗大白菜，她挑得很仔细，一颗一颗掂量。', 'A grandmother has three cabbages tied to her little handcart. She chose each one carefully, weighing it in her hands.'),
+            L('奶奶：“买晚了就挑不到好菜心。我家今年买了三百斤，阳台都码满了。”', 'Grandmother: "Come late and you won\'t get good hearts. We bought three hundred jin this year. The balcony is full."'),
+            L('三百斤。在我记得的冬天，白菜是一颗一颗买的。', 'Three hundred jin. In the winters I remember, cabbage was bought one head at a time.'),
+            gg => Q.cabbage(gg, 'granny'),
+          ]);
+        },
+      },
+      {
         id: 'queue', name: L('买冬储菜的长队', 'Queue for winter cabbage'), x: 712, y: 330, w: 84, h: 125, walkX: 745, sfx: 'cloth',
         use(g) {
           if (g.flag('queueSmile')) return g.say([L('队伍慢慢往前挪。那个扎红头绳的小女孩，已经不在队里了。', 'The queue inches forward. The little girl with the red hair-tie is no longer in it.')]);
@@ -154,7 +165,9 @@
       A.npc(c, 298, 451, { coat: '#765f6b', hat: '#826b72', scarf: '#b7a08a' });
       line(c, '#b7a58d', 2, [318, 364, 335, 409, 311, 414, 318, 364]);
       for (let k = 0; k < 4; k++) line(c, '#a29379', 1, [313, 390 + k * 6, 330, 387 + k * 6]);
-      A.npc(c, 882, 400, { coat: '#7c7965', hat: '#655f50', scale: 0.6 });
+      A.npc(c, 886, 402, { coat: '#6e5a55', hat: '#8a6e5e', scarf: '#a07a64', scale: 0.6 });
+      R(c, '#5a5248', 900, 380, 28, 4); A.circ(c, '#2e2c28', 904, 388, 4); A.circ(c, '#2e2c28', 924, 388, 4);
+      for (let k = 0; k < 3; k++) ell(c, k % 2 ? '#c9d1a4' : '#9fb27a', 906 + k * 8, 374 - (k % 2) * 6, 7, 6);
       A.npc(c, 724, 440, { coat: '#5f5a50', hat: '#4f5048', scale: 0.62 });
       A.npc(c, 752, 440, { coat: '#7a5a52', scarf: '#8f7a62', scale: 0.6 });
       if (!g.flag('queueSmile')) {

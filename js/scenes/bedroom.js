@@ -273,6 +273,22 @@
     poly(c, '#d6cbb1', [906, 98, 931, 98, 931, 128, 924, 118, 918, 116, 914, 106]);
   }
 
+  // Small things a family keeps: rolled old calendars, a candy jar of orange peel, a remote still in its film.
+  function drawKeepsakes(c) {
+    for (let k = 0; k < 4; k++) { R(c, ['#d9cfb4', '#c9b98e', '#e2d8c0', '#bfae88'][k], 598 + k * 6, 300 + k * 3, 7, 100 - k * 3); }
+    line(c, '#b8392f', 2, [596, 340, 624, 340]); line(c, '#b8392f', 2, [596, 372, 624, 372]);
+    R(c, '#9a6b3a', 632, 356, 52, 7);
+    line(c, '#7a5330', 4, [638, 362, 634, 400]); line(c, '#7a5330', 4, [678, 362, 682, 400]);
+    R(c, 'rgba(206,224,222,0.55)', 643, 324, 30, 32); R(c, '#c0392b', 641, 318, 34, 7);
+    for (let k = 0; k < 4; k++) ell(c, '#d98a3a', 650 + (k % 2) * 13, 348 - Math.floor(k / 2) * 9, 6, 3);
+    for (let k = 0; k < 5; k++) ell(c, '#3a332b', 649 + k * 5, 353, 1.5, 2.5);
+    R(c, '#2d2d2b', 806, 263, 16, 9);
+    for (let k = 0; k < 3; k++) circ(c, '#77736a', 810 + k * 4, 267, 1.2);
+    poly(c, 'rgba(240,242,248,0.4)', [805, 262, 823, 262, 823, 266, 805, 270]);
+    poly(c, '#b5826e', [832, 296, 864, 296, 866, 303, 830, 303]);
+    for (let k = 0; k < 4; k++) circ(c, '#e5c9a8', 838 + k * 7, 299, 1.6);
+  }
+
   function drawSewing(c) {
     R(c, '#946437', 828, 302, 124, 12);
     R(c, '#7d5230', 898, 314, 50, 22);
@@ -294,7 +310,7 @@
   G.scenes.bedroom = {
     id: 'bedroom', floorY: 470, minX: 70, maxX: 920, startX: 300,
     name: L('陌生的房间', 'The unfamiliar room'),
-    exits: { left: { to: 'street', x: 120, enabled: g => g.flag('doorUnlocked') } },
+    exits: { left: { to: 'stairwell', x: 860, enabled: g => g.flag('doorUnlocked') } },
     lightLevel,
     wakingView,
 
@@ -391,6 +407,7 @@
           g.say([
             L('红色的铁皮暖壶，印着一朵牡丹。旁边是个搪瓷缸，上面印着个“奖”字。', 'A red tin thermos printed with a peony. Beside it, an enamel mug stamped with the character 奖, "award".'),
             L('缸底的茶叶末还湿着。有人刚在这儿喝过茶。', 'The tea dregs at the bottom are still wet. Someone was drinking here not long ago.'),
+            L('旁边还有个铁皮保温杯。杯盖倒过来就是杯子，一家人轮着用它喝热水。', 'Next to it, a tin vacuum flask. Its lid turns over into a cup; the whole family takes turns drinking from it.'),
           ]);
         },
       },
@@ -482,11 +499,46 @@
           if (!g.flag('revealed')) return g.say([
             L('钥匙在我手里。可在出去之前，我想先弄明白——现在到底是什么时候。', 'I have the key. But before I go out, I want to understand — when is this?'),
           ]);
-          if (g.flag('doorUnlocked')) return g.goto('street', 120);
+          if (g.flag('doorUnlocked')) return g.goto('stairwell', 860);
           g.say([L('我深吸一口气，把钥匙插进锁孔。门外的风很冷。', 'I take a deep breath and turn the key. Cold air waits outside.')], () => {
             g.set('doorUnlocked');
-            g.goto('street', 120);
+            g.goto('stairwell', 860);
           });
+        },
+      },
+      {
+        id: 'remote', sfx: 'tape', name: L('裹着塑料膜的遥控器', 'Remote still in plastic film'), x: 800, y: 248, w: 30, h: 28, walkX: 790,
+        use(g) {
+          g.say([
+            L('电视旁边放着一个遥控器，还裹着出厂时的塑料膜，边角都磨毛了。', 'Beside the TV lies a remote, still wrapped in its factory plastic, the film frayed at the corners.'),
+            L('家里人舍不得撕，也舍不得用——换台，还是走过去拧旋钮。', 'Nobody here could bear to unwrap it, or to use it. To change channels, they still walk over and turn the dial.'),
+          ]);
+        },
+      },
+      {
+        id: 'candy', sfx: 'glass', name: L('玻璃糖罐', 'Glass candy jar'), x: 630, y: 312, w: 56, h: 90, walkX: 655,
+        use(g) {
+          g.say([
+            L('小板凳上放着一个红盖的玻璃糖罐。里面没有糖，只有晒干的橘子皮和半罐瓜子。', 'A glass candy jar with a red lid sits on a little stool. There is no candy in it: only dried orange peel and half a jar of sunflower seeds.'),
+            L('糖早吃完了，罐子却舍不得空着。橘子皮留着泡水，说是治咳嗽。', 'The candy ran out long ago, but nobody would leave the jar empty. The peel is kept for tea, supposedly good for a cough.'),
+          ]);
+        },
+      },
+      {
+        id: 'oldCalendars', sfx: 'paper', name: L('墙角一捆旧挂历', 'Bundle of old calendars'), x: 594, y: 296, w: 34, h: 106, walkX: 612,
+        use(g) {
+          if (!g.flag('oldCalendarsSeen')) {
+            g.set('oldCalendarsSeen');
+            return g.say([
+              L('墙角立着一捆卷起来的旧挂历，用毛线绑着。1988，1989，1990……', 'A bundle of old rolled-up calendars stands in the corner, tied with yarn. 1988, 1989, 1990...'),
+              L('一张也舍不得扔。背面雪白，开学的时候拿来包书皮。', 'Not one thrown away. The backs are clean white, saved for covering schoolbooks each new term.'),
+            ]);
+          }
+          g.say([
+            L('我把最里面那卷抽出来。背面有一行铅笔写的小字，歪歪扭扭：', 'I pull out the innermost roll. On the back, a line in crooked pencil:'),
+            L('“等雪厚了，带妹妹去滑爬犁。”', '"When the snow gets deep, take little sister sledding."'),
+            L('我把它卷好，原样插了回去。', 'I roll it up again and put it back exactly where it was.'),
+          ]);
         },
       },
       {
@@ -553,7 +605,8 @@
             ], () => { g.set('albumSeen'); g.moment(g, 'album'); });
           }
           g.say([
-            L('蝴蝶牌缝纫机，黑漆描金。我拉开台面下的小抽屉——', 'A Butterfly sewing machine, black lacquer with gold. I open the little drawer below—'),
+            L('蝴蝶牌缝纫机，黑漆描金。台面上搭着一块自家缝的碎花布罩，踏板磨得发亮——这台机器天天有人用。', 'A Butterfly sewing machine, black lacquer with gold. A homemade floral cover is folded on the table, and the treadle is worn bright. Someone uses it every day.'),
+            L('我拉开台面下的小抽屉——', 'I open the little drawer below—'),
             L('一卷线、一把剪子……还有一把拴着红绳的钥匙。', 'A spool of thread, scissors... and a key on a red string.'),
             gg => { gg.set('key'); AU.play('key'); gg.toast = { text: L('得到：钥匙', 'Got: key'), t: 2.5 }; },
           ]);
@@ -572,7 +625,7 @@
       R(c, '#5c2a1e', 0, 396, W, 8);
       drawDoor(c); drawCoat(c); drawPoster(c); drawAward(c); drawBed(c); drawComputer(c);
       drawWindow(c, g); drawSill(c); drawRadiator(c); drawMirror(c, g);
-      drawCabinet(c, g); drawCalendar(c); drawSewing(c); drawBulb(c, g);
+      drawCabinet(c, g); drawCalendar(c); drawSewing(c); drawKeepsakes(c); drawBulb(c, g);
     },
 
     light(c, g) {

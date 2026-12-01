@@ -8,7 +8,7 @@
     },
     letter: {
       title: L('一封寄不到的信', 'A letter with nowhere to go'),
-      hint: L('问街边邮亭的阿姨，再查旁边的旧街道图。', 'Ask the postal clerk; check the street map beside her booth, then return.'),
+      hint: L('问街边邮亭的阿姨，再看旁边墙上玻璃框里的街区图。', 'Ask the postal clerk; check the district map behind glass on the wall beside her, then return.'),
       note: L('邮亭阿姨查过了：我记忆中的小区还没有建。写下了家的地址，却没有地方能收这封信。', 'The postal clerk checked: the apartment complex I remember has not been built. My letter has an address, but no destination.'),
     },
     neighbors: {
@@ -26,6 +26,14 @@
     quests, required: 3, reflecting: false,
     count: g => Object.keys(quests).filter(id => g.flag('quest_' + id)).length,
     ready: g => Q.count(g) >= Q.required,
+    // Winter cabbage is everywhere; noticing it in three different places becomes a notebook entry.
+    cabbageSources: ['stairwell', 'balconies', 'truck', 'granny'],
+    cabbage(g, id) {
+      g.set('cabbage_' + id);
+      if (Q.cabbageSources.filter(s => g.flag('cabbage_' + s)).length >= 3) {
+        g.addClue('winterStore', L('楼道里、阳台上、街上、菜行里，到处都是成堆的大白菜。每个人都在为一个冬天做准备——一个比我记忆里更长的冬天。', 'In the stairwell, on balconies, on the street, in the market: cabbage piled everywhere. Everyone is preparing for a winter longer than the ones I remember.'));
+      }
+    },
     init(g, random = Math.random) {
       Q.reflecting = false;
       if (g.state.flags.phoneLocation === undefined) g.set('phoneLocation', random() < 0.5 ? 'street' : 'market');

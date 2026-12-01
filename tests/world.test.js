@@ -28,7 +28,7 @@ function game(saved, random = () => 0) {
     G: g, A: {}, AU: { play: name => sounds.push(name), setMood() {}, dissolve() {} },
     window: { matchMedia: () => ({ matches: false }) },
   });
-  for (const file of ['verses.js', 'world.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
+  for (const file of ['verses.js', 'world.js', 'scenes\\stairwell.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), context);
   }
   g.world.init(g, random);
@@ -170,7 +170,7 @@ test('quitting during the realization does not permanently lock the finale', () 
 test('map routes have valid interior spawn points, including the return from the market', () => {
   const run = game();
   run.g.scenes.bedroom = { minX: 70, maxX: 920 };
-  for (const scene of ['street', 'market', 'school']) {
+  for (const scene of ['stairwell', 'street', 'market', 'school']) {
     for (const exit of Object.values(run.g.scenes[scene].exits)) {
       const next = run.g.scenes[exit.to];
       assert.ok(next, 'exit destination must exist');
@@ -182,4 +182,16 @@ test('map routes have valid interior spawn points, including the return from the
   run.use('school', 'gate'); run.drain();
   assert.equal(run.g.state.scene, 'street');
   assert.equal(run.g.state.x, 650);
+  run.use('street', 'home');
+  assert.equal(run.g.state.scene, 'stairwell');
+  run.use('stairwell', 'up');
+  assert.equal(run.g.state.scene, 'bedroom');
+});
+
+test('winter-storage clue needs three different cabbage sightings, not repeats', () => {
+  const run = game();
+  run.use('stairwell', 'cabbage'); run.use('stairwell', 'understairs'); run.use('street', 'balconies');
+  assert.equal(run.g.has('winterStore'), false);
+  run.use('market', 'granny');
+  assert.equal(run.g.has('winterStore'), true);
 });

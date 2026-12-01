@@ -19,7 +19,7 @@
   const LINE_AT = i => FIRST + i * GAP;
   const ease = x => x * x * (3 - 2 * x);
   const BEACH = 8;
-  let kidsPlay = 0;
+  let kidsPlay = 0, speakerAt = 24, amb = null;
   const meeting = g => g.cinematic && (g.cinematic.stage === 'opening' || g.cinematic.stage === 'answered');
 
   function meet(g) {
@@ -41,6 +41,7 @@
     floorY: 470, minX: 28, maxX: 932,
     exits: { left: { to: 'street', x: 650 } },
     onEnter(g) {
+      speakerAt = 24; amb = null;
       if (g.flag('schoolVisited')) return;
       g.set('schoolVisited');
       g.say([
@@ -86,10 +87,31 @@
         },
       },
       {
-        id: 'notice', name: L('操场公告栏', 'Playground noticeboard'), x: 438, y: 249, w: 112, h: 111, walkX: 490, sfx: 'paper',
+        id: 'bell', name: L('墙上的铜手摇铃', 'Brass hand bell on the wall'), x: 220, y: 222, w: 28, h: 56, walkX: 234, sfx: 'bell',
         use(g) {
           g.say([
-            L('“1991—1992学年度”。旁边贴着值日安排和冬季锻炼的通知。', '"School year 1991–1992." Beside it, a duty roster and a winter exercise notice.'),
+            L('传达室门边的钉子上，挂着一只铜手摇铃。木柄磨得发亮，铃口有一圈黑印。', 'A brass hand bell hangs from a nail by the gatehouse door. Its wooden handle is worn smooth; there is a dark ring around its mouth.'),
+            L('上课铃还没响。', 'The bell for class has not rung yet.'),
+            L('我差点以为它一响，我就该跑回哪间教室去。', 'For a moment I half expect it to ring, and to have to run back to some classroom.'),
+          ]);
+        },
+      },
+      {
+        id: 'speaker', name: L('旗杆上的大喇叭', 'Loudspeakers on the flagpole'), x: 728, y: 96, w: 58, h: 52, walkX: 740, sfx: 'speaker',
+        use(g) {
+          g.say([
+            L('旗杆上绑着两只铁皮大喇叭，一只朝着操场，一只朝着教学楼。', 'Two tin horn speakers are strapped to the flagpole, one facing the playground, one facing the classrooms.'),
+            L('喇叭里沙沙响了一阵，漏出几小节进行曲，又断了。', 'They crackle for a while, let a few bars of a march leak out, then fall silent.'),
+            L('早操、眼保健操、放学，一天的时间，都是从这里喊出来的。', 'Morning exercises, eye exercises, the end of the day: every hour here is announced from up there.'),
+          ]);
+        },
+      },
+      {
+        id: 'notice', name: L('操场边的黑板报', 'Chalk blackboard by the playground'), x: 438, y: 249, w: 112, h: 111, walkX: 490, sfx: 'paper',
+        use(g) {
+          g.say([
+            L('一块黑板，用粉笔一笔一笔写着大字：“讲卫生 爱劳动”。边上画着粉笔花边。', 'A blackboard, hand-lettered stroke by stroke in chalk: "Keep clean · Love labor." A chalk border runs around the edge.'),
+            L('下面一行小字：“1991—1992学年度 值日安排”，还有冬季锻炼的通知。没有一个字是印的。', 'Below, in smaller chalk: "School year 1991–1992 · duty roster", and a winter exercise notice. Not one word is printed.'),
             L('操场上的脚印重重叠叠。这里的每个人，都有一条今天要走的路。', 'Footprints overlap across the playground. Everyone here has somewhere to go today.'),
           ]);
         },
@@ -157,6 +179,15 @@
     ],
     update(g, dt) {
       if (!g.player.walking) kidsPlay += dt;
+      if (amb) amb.t -= dt;
+      // Now and then the horn speakers leak a few bars, until she becomes the only thing on his mind.
+      if (!g.cinematic && !g.flag('courage') && !(g.queue && g.queue.length) && (speakerAt -= dt) <= 0) {
+        speakerAt = 55; AU.play('speaker');
+        if (!g.flag('ambientSpeaker')) {
+          g.set('ambientSpeaker');
+          amb = { text: L('旗杆上的大喇叭沙沙响起，漏出几小节进行曲，又断了。', 'The horn speakers on the flagpole crackle, leak a few bars of a march, then cut out.'), t: 7, total: 7 };
+        }
+      }
       const shot = g.cinematic;
       if (!shot) return;
       shot.time += dt;
@@ -207,9 +238,19 @@
       R(c, '#504e42', 296, 403, 8, 24); R(c, '#504e42', 394, 403, 8, 24);
       poly(c, '#d4c6a4', [320, 381, 367, 378, 374, 389, 320, 392]);
       line(c, '#796650', 1, [345, 381, 348, 390]);
-      R(c, '#455f56', 437, 247, 113, 114); R(c, '#ccc4a6', 445, 255, 97, 98);
-      T(c, '#8a4734', '1991 — 1992', 494, 276, 12, 'center');
-      for (let y = 288; y < 344; y += 12) R(c, '#9f9b84', 458, y, 70, 2);
+      R(c, '#455f56', 437, 247, 113, 114); R(c, '#26392f', 445, 255, 97, 98);
+      c.save(); c.strokeStyle = 'rgba(232,230,218,0.6)'; c.lineWidth = 1; c.setLineDash([2, 3]); c.strokeRect(449, 259, 89, 90); c.restore();
+      T(c, '#ece9dc', '讲卫生  爱劳动', 494, 282, 13, 'center');
+      T(c, '#d9c6a0', '1991 — 1992', 494, 300, 9, 'center');
+      for (let y = 312; y < 344; y += 9) R(c, 'rgba(225,222,206,0.45)', 458, y, 66 - (y % 2) * 14, 1.5);
+      // brass hand bell on a nail
+      line(c, '#4a3e2e', 2, [234, 226, 234, 236]);
+      R(c, '#6b4a2e', 231, 236, 6, 14);
+      poly(c, '#b8903e', [226, 266, 242, 266, 239, 250, 229, 250]);
+      A.ell(c, '#8a6a2c', 234, 266, 8, 2.5);
+      // horn loudspeakers strapped to the flagpole
+      for (const s of [-1, 1]) poly(c, '#7d8078', [756, 118, 756 + s * 6, 112, 756 + s * 26, 102, 756 + s * 26, 134, 756 + s * 6, 124]);
+      R(c, '#5c5e58', 752, 110, 8, 16);
       line(c, '#5e6a62', 6, [876, 403, 876, 193]);
       R(c, '#b7b49c', 844, 163, 76, 52); R(c, '#d8d1b3', 867, 184, 28, 21);
       line(c, '#975b3e', 3, [871, 215, 902, 215]);
@@ -236,6 +277,7 @@
     },
     front(c, g) {
       const shot = g.cinematic;
+      if (!shot) A.ambient(c, g, amb);
       if (!meeting(g)) return;
       A.snowfall(c, g.time, 45 + Math.round(G.scenes.school.glare(g) * 60), 0.7);
       const w = G.scenes.school.glare(g);

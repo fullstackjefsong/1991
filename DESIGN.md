@@ -20,7 +20,7 @@ An unnamed person wakes up in an unfamiliar room. By exploring a stylized early-
 ## Connected neighborhood
 Walk to screen edges to cross between adjacent areas. Doors and the school gate also work by clicking or pressing E. All routes can be retraced; there are no location menus or one-way chapter endings.
 
-`Bedroom <-> Daxi Road <-> Daxi Market`; the school gate on Daxi Road leads into the playground and back.
+`Bedroom <-> Stairwell <-> Daxi Road <-> Daxi Market`; the school gate on Daxi Road leads into the playground and back.
 
 The map is a stylized, compact neighborhood, not a surveyed reconstruction of actual distances or 1991 street layouts. The school is an informed reconstruction awaiting personal reference material.
 
@@ -28,22 +28,26 @@ The map is a stylized, compact neighborhood, not a surveyed reconstruction of ac
    - Opening: an automatic ~18-second waking sequence: an epigraph in darkness, a heavily blurred glimpse, darkness again with the stamped 2:01 AM verse, then a clearer view that slowly settles into focus. Walking and notebook access wait until it ends; audio/language controls stay available. Reduced-motion mode uses fixed focus steps. Interrupted introductions replay; completed saves skip the sequence.
    - Puzzle chain: pull light switch → can see sewing-machine drawer → key → door. The light toggles both ways; its warm glow gently dips and recovers. Reduced-motion mode keeps the light steady.
    - TV: repeatedly examine to tune 新闻联播 → 正大综艺 → 雪山飞狐 → repeat. Each has original abstract visuals and tuning static. All three must be seen for the "nothing contemporary" clue.
-   - Reveal: poster (Asian Games 1990, yellowing) + TV (1991 《雪山飞狐》) + calendar (December, lunar 辛未年) ⇒ December 1991. Finding the key and reading the clues opens the door onto the street; returning to the room remains possible.
+   - Reveal: poster (Asian Games 1990, yellowing) + TV (1991 《雪山飞狐》) + calendar (December, lunar 辛未年) ⇒ December 1991. Finding the key and reading the clues opens the door onto the stairwell; returning to the room remains possible.
    - Isolation: search pockets and the hanging coat for the missing cellphone; examine the bed and drawers for more hints. The only computer is an unusable 中华学习机 beneath the bed, missing its power adapter. These are optional discoveries, not extra door locks.
+   - Keepsakes (optional): a remote still in its factory film (the family still turns the dial), a glass candy jar holding orange peel and sunflower seeds, a bundle of rolled old calendars (a second look finds a pencilled note), the flask lid used as a cup, and a homemade cover on the well-used sewing machine.
    - Old saves retain their progress and revealed state; date-related notes update to December. The former one-station TV clue must be earned again by tuning all three stations.
-2. **大西路 Daxi Road** — apartment entrance, 中国邮电 booth and postbox, paper street map, newspaper seller, bicycles, coal smoke, school entrance.
-3. **大西菜行 Daxi Market** — enclosed market hall inspired by the 1986 roofed market, mesh shopping bags, grain stall, steaming tofu, winter cabbage, a regular shopper, and vendors.
-4. **大西四小学 Daxi Fourth School playground** — reconstructed brick school, red scarves, caretaker, register on a bench, noticeboard, basketball hoop, bare trees, and a waiting girl about the protagonist's age.
+2. **楼道 Stairwell** — a shared Northeast apartment entrance: green oil-paint dado, coal dust and briquettes, bicycles in the hall, exposed lagged heating pipes, handwritten utility notices, cabbages under a chalked surname, potatoes under the stairs, and a neighbor's faded upside-down 福. First entry evokes coal smoke, cabbage and damp concrete.
+3. **大西路 Daxi Road** — apartment entrance, balconies with cabbage under old quilts, a child's sled, the 中国人民邮政 kiosk with 国内长途 · 国际长途 signage and postbox, a glass-cased hand-painted district map with pasted corrections, newspaper seller, a 永久 bicycle with a registration plate, a Jiefang cabbage truck, coal smoke, and the school entrance. Idle moments surface ambient captions (carpet beating; later a steaming window smelling of cabbage and pork).
+4. **大西菜行 Daxi Market** — enclosed market hall inspired by the 1986 roofed market, mesh shopping bags, grain stall, steaming tofu, winter cabbage, a grandmother hauling a winter's cabbage, a regular shopper, and vendors.
+5. **大西四小学 Daxi Fourth School playground** — reconstructed brick school, red scarves, caretaker, register on a bench, brass hand bell, horn loudspeakers on the flagpole (occasional march fragment until courage), chalk blackboard (讲卫生 爱劳动), basketball hoop, bare trees, and a waiting girl about the protagonist's age.
 
 ## Side quests and progression
 Complete **any three of four** quests, in any order. Bedroom clues and ambient observations do not count toward this threshold. N lists progress and follow-up hints. Quest completion is idempotent.
 
 - **借一通电话:** a helpful businessman with a 大哥大 appears in exactly one location, randomized between street and market once per playthrough and saved. The newspaper seller points to him. The protagonist dials his own cellphone and home numbers; both are not in service. No real numbers are requested, shown, stored, or called.
-- **一封寄不到的信:** ask the postal clerk, inspect the adjacent street map, return to her. The home address belongs to an apartment complex not yet built.
+- **一封寄不到的信:** ask the postal clerk, inspect the glass-cased district map on the wall, return to her. The home address belongs to an apartment complex not yet built.
 - **熟悉的人去了哪里:** ask the market regular, question the tofu seller, return to the regular. Everyone is kind, but nobody recognizes the people from the protagonist's life.
 - **登记簿里没有我:** talk to the caretaker and inspect the playground register (either order). The remembered years have not happened; there is no entry belonging to him.
 
 After the third completed quest, a reflection makes isolation in 1991 emotionally certain and unlocks courage. If interrupted by quitting, the reflection resumes on re-entry. No specific quest, including the phone quest, is mandatory.
+
+Cabbage sightings (stairwell, balconies, truck, market grandmother) are ambient: any three distinct ones add a notebook note that everyone is preparing for a longer winter. They never count toward courage.
 
 ## Playground finale
 The girl is visible from the first school visit. Early attempts to talk produce shy, hesitant observations; repeat attempts alone cannot bypass the quest threshold. Even after courage unlocks, the player must choose to approach her.
@@ -60,14 +64,14 @@ After her answer, names are never spoken again. Over about 16 seconds the world 
 Eighteen lines from the author's poems are woven into optional objects (mirror, glass of water, album, snowfall, dance hall, cabbage queue, fish, old record, statues game, untouched snow, snow fort, register, hesitation, reflection, final walk). `G.addVerse` keeps each one once in `state.verses`, which is listed on the notebook's final 拾遗 page. Five entries carry a timestamp (五个一瞬间) and play through `G.moment` as a card. Verses never gate progress, and no poet or collection credit is shown in the game or walkthrough. A few afterglow and end-card lines are drawn from the poems too; they must stay name-free.
 
 ## Period checklist (verify before adding)
-December 1991 references: Panpan/亚运会 posters, 新闻联播, 正大综艺, the 1991 《雪山飞狐》, 中华学习机, 粮票 (abolished 1993), 4th-series RMB, 双卡录音机, 牡丹 TV, 蝴蝶 sewing machine, 暖壶, 搪瓷缸, cast-iron radiators, 冬储大白菜, 二八自行车, 拉线开关, painted 墙围.
+December 1991 references: Panpan/亚运会 posters, 新闻联播, 正大综艺, the 1991 《雪山飞狐》, 中华学习机, 粮票 (abolished 1993), 4th-series RMB, 双卡录音机, 中国人民邮政 branding, bicycle registration plates, hand bells, horn loudspeakers, 牡丹 TV, 蝴蝶 sewing machine, 暖壶, 搪瓷缸, cast-iron radiators, 冬储大白菜, 二八自行车, 拉线开关, painted 墙围.
 The TV uses period-inspired programming, not a verified simultaneous Shenyang broadcast schedule. Program names and original abstract graphics only; no clips, scripts, or theme songs are reproduced.
 Avoid: smartphones, payment QR codes, VCD, 5th-series RMB, post-1991 songs/shows. An expensive analog 大哥大 is an intentional period exception, not a modern cellphone.
 
 ## Audio (`js/audio.js`, Web Audio, no asset files)
 - **Music:** original, minimal loop in C at 64 BPM using the Fmaj7–G6–Em7–Am7 chord turn common in '90s Mandopop ballads. It combines a soft electric piano with echo, warm pads, tape wobble and faint hiss. The first loop is pads only, then full and sparse melody alternate so it doesn't become repetitive.
 - **Moods:** `AU.setMood('winter' | 'alone' | 'meeting')` lowers the score during the isolation passage and resolves it with an original warm piano phrase during the meeting. Music and effects retain independent mute buses.
-- **SFX:** hotspots set `sfx: 'name'`, `sfx: g => name`, or `sfx: null`; the default is `'examine'`. Events in dialogue call `AU.play('name')`. Sounds: examine, paper, click, tv, tape, drawer, key, locked, door, glass, metal, cloth, ceramic, clue, reveal, talk, dial, unavailable, meeting.
+- **SFX:** hotspots set `sfx: 'name'`, `sfx: g => name`, or `sfx: null`; the default is `'examine'`. Events in dialogue call `AU.play('name')`. Sounds: examine, paper, click, tv, tape, drawer, key, locked, door, glass, metal, cloth, ceramic, clue, reveal, talk, dial, unavailable, meeting, bell, speaker (original march fragment), thump (carpet beating).
 - **Toggles:** on-screen ♪ Music / Sound buttons on every screen, or M / S. Preferences are saved.
 
 ## Tech
