@@ -117,6 +117,18 @@
     c.restore();
   };
 
+  // Deterministic falling snow; n flakes, drifting slowly.
+  A.snowfall = (c, t, n = 40, alpha = 0.7) => {
+    c.save(); c.fillStyle = `rgba(246,242,232,${alpha})`;
+    for (let i = 0; i < n; i++) {
+      const s = (i * 7919) % 997 / 997, r = 1 + (i % 3) * 0.7;
+      const y = ((s * 600 + t * (22 + (i % 5) * 6)) % 600) - 30;
+      const x = (i * 131.7 + Math.sin(t * 0.6 + i) * 14) % 980 - 10;
+      c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  };
+
   A.winterSky = (c, t) => {
     const sky = c.createLinearGradient(0, 0, 0, 400);
     sky.addColorStop(0, '#888e99'); sky.addColorStop(1, '#d7c6a9');

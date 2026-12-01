@@ -51,6 +51,8 @@
         L('不是摆设，不是旧节目，也不是谁在跟我开玩笑。这里真的是1991年。', 'Not old props. Not a rerun. Nobody is playing a trick on me. This really is 1991.'),
         L('我认识的人，还没有走到我认识他们的那一天。知道我是谁的人，在这里一个也没有。', 'The people I know have not yet reached the day I meet them. Nobody here knows who I am.'),
         L('我真的，一个人留在过去了。', 'I really am here alone, in the past.'),
+        ...G.verses.nobody.lines,
+        gg => gg.addVerse(gg, 'nobody'),
         g.flag('girlSeen')
           ? L('可操场上的那个身影……我还没有问过她的名字。', 'But that figure in the playground... I have not even asked her name.')
           : L('不知为什么，我总想去学校的操场。仿佛有什么人，正等在那里。', 'I do not know why I keep thinking of the school playground. As though someone is waiting there.'),
@@ -103,6 +105,7 @@
       L('一九九一年，十二月。', 'December, 1991.'),
       L('走了几十年，才走到她面前。', 'It took decades to walk this far. To her.'),
       L('原来我要找的，一直在这里等我。', 'What I was searching for had been waiting here all along.'),
+      L('当时不能体会到的，是纯洁。', 'What I could not feel then was how pure it was.'),
       L('这一次，不会再错过了。', 'This time, we will not miss each other.'),
       L('终 · 按 R 重新开始', 'End · Press R to begin again'),
     ],

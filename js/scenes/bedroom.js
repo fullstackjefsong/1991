@@ -29,19 +29,27 @@
   ];
   const channelIndex = g => g.state.flags.tvChannel || 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  // Epigraph in the dark, then: dark → hazy glimpse → dark (2:01 AM) → clearer glimpse.
+  const EPI = 5.5, HAZE = EPI + 1.6, DARK2 = HAZE + 2.8, FOCUS = DARK2 + 3, WAKE_END = FOCUS + 5.4;
+  const fadeIn = (t, a, b) => Math.max(0, Math.min(1, (t - a) / 0.9, (b - t) / 0.9));
   function wakingView(g) {
     const shot = g.cinematic;
     if (!shot || shot.stage !== 'waking') return null;
     const t = shot.time;
-    if (t < 1.6 || (t >= 4.4 && t < 5.6)) return { blur: 0, darkness: 1 };
-    if (t < 4.4) {
-      const open = Math.min(1, (t - 1.6) / 0.7, (4.4 - t) / 0.6);
+    if (t < EPI) return { blur: 0, darkness: 1, caption: { lines: G.verses ? G.verses.epigraph.lines : [], alpha: fadeIn(t, 0.6, EPI - 0.5) } };
+    if (t < HAZE) return { blur: 0, darkness: 1 };
+    if (t < DARK2) {
+      const open = Math.min(1, (t - HAZE) / 0.7, (DARK2 - t) / 0.6);
       return { blur: 14, darkness: 1 - 0.65 * open };
     }
-    const focus = Math.min(1, (t - 5.6) / 5.4);
-    const open = Math.min(1, (t - 5.6) / 0.9);
+    if (t < FOCUS) {
+      const v = G.verses && G.verses.wake;
+      return { blur: 0, darkness: 1, caption: v ? { stamp: true, lines: [L(v.time, v.time), ...v.lines], alpha: fadeIn(t, DARK2 + 0.2, FOCUS - 0.1) } : null };
+    }
+    const focus = Math.min(1, (t - FOCUS) / 5.4);
+    const open = Math.min(1, (t - FOCUS) / 0.9);
     return {
-      blur: reducedMotion.matches ? (t < 9.5 ? 4 : 0) : 5 * (1 - focus),
+      blur: reducedMotion.matches ? (t < WAKE_END - 1.5 ? 4 : 0) : 5 * (1 - focus),
       darkness: 1 - open * (0.85 + 0.15 * focus),
     };
   }
@@ -190,6 +198,23 @@
     R(c, '#c94a3a', 674, 294, 6, 10);
   }
 
+  function drawMirror(c, g) {
+    line(c, '#5d4b37', 1, [632, 112, 620, 126]); line(c, '#5d4b37', 1, [632, 112, 644, 126]);
+    ell(c, '#b2453a', 632, 156, 17, 28);
+    ell(c, '#8f9aa0', 632, 156, 13, 23);
+    ell(c, 'rgba(230,236,232,0.35)', 627, 147, 4, 10);
+    // the glass of water on the sill and its ripples on the wall
+    R(c, 'rgba(214,230,232,0.55)', 509, 246, 12, 17);
+    R(c, 'rgba(160,196,206,0.6)', 509, 251, 12, 12);
+    const t = g.time;
+    for (let k = 0; k < 4; k++) {
+      c.save(); c.globalAlpha = 0.16 + 0.08 * Math.sin(t * 1.1 + k);
+      const pts = [];
+      for (let x = 0; x <= 34; x += 3) pts.push(608 + x, 208 + k * 9 + Math.sin(x * 0.35 + t * 1.6 + k) * 2.2);
+      line(c, '#fff8e4', 1.5, pts); c.restore();
+    }
+  }
+
   function drawCabinet(c, g) {
     R(c, '#a8733a', 690, 272, 130, 132);
     R(c, '#8e5f2e', 690, 272, 130, 6);
@@ -291,7 +316,7 @@
       const shot = g.cinematic;
       if (!shot || shot.stage !== 'waking') return;
       shot.time += dt;
-      if (shot.time < 11) return;
+      if (shot.time < WAKE_END) return;
       g.cinematic = null; g.keys = {};
       g.say([
         L('……', '...'),
@@ -301,6 +326,7 @@
         L('一间陌生的屋子。暖气片在轻轻作响，窗户上结满了冰花。', 'An unfamiliar room. The radiator ticks softly. Frost covers the window.'),
         L('我身上还穿着卫衣和球鞋……和这屋里的一切都格格不入。', "I'm still in my hoodie and sneakers... nothing in this room matches me."),
         gg => gg.set('introDone'),
+        gg => { gg.addVerse(gg, 'epigraph'); gg.addVerse(gg, 'wake'); },
         clue('wake', '我在一间陌生的屋子里醒来。屋里的一切都很旧……又很眼熟。',
           'I woke up in an unfamiliar room. Everything here is old... and strangely familiar.'),
       ]);
@@ -335,6 +361,27 @@
             on
               ? L('“咔哒”。灯泡亮了。昏黄的光偶尔暗下去一点，又慢慢恢复。', '*Click.* The bulb comes on. Its yellow light occasionally dips, then slowly recovers.')
               : L('“咔哒”。灯灭了，只剩窗外冷冷的光。', '*Click.* The bulb goes dark. Only the cold light from the window remains.'),
+          ]);
+        },
+      },
+      {
+        id: 'mirror', sfx: 'glass', name: L('圆镜', 'Round mirror'), x: 612, y: 120, w: 42, h: 74, walkX: 630,
+        use(g) {
+          g.say([
+            L('墙上挂着一面红塑料框的小圆镜，镜面有些发乌。', 'A small round mirror in a red plastic frame, its glass a little clouded.'),
+            L('我凑近了看。镜子里的人也在看我，眼神很陌生。', 'I lean closer. The person in the mirror looks back at me, with a stranger\'s eyes.'),
+            ...G.verses.mirror.lines,
+            gg => gg.addVerse(gg, 'mirror'),
+          ]);
+        },
+      },
+      {
+        id: 'glass', sfx: 'glass', name: L('窗台上的一杯清水', 'Glass of water on the sill'), x: 506, y: 234, w: 20, h: 32, walkX: 514,
+        use(g) {
+          g.say([
+            L('窗台上放着一杯清水。冬天稀薄的阳光穿过它，在墙上投出一圈一圈轻轻晃动的水纹。', 'A glass of water on the sill. Thin winter sunlight passes through it and throws trembling ripples onto the wall.'),
+            ...G.verses.water.lines,
+            gg => gg.addVerse(gg, 'water'),
           ]);
         },
       },
@@ -468,6 +515,12 @@
       {
         id: 'cabinet', sfx: 'drawer', name: L('五斗柜', 'Chest of drawers'), x: 690, y: 276, w: 130, h: 134, walkX: 780,
         use(g) {
+          if (g.has('ration')) return g.say([
+            L('我把抽屉一格一格拉开，又一格一格推回去。旧毛线、针线包、一沓叠好的手绢。', 'I open the drawers one by one and close them again. Old yarn, a sewing kit, a stack of folded handkerchiefs.'),
+            L('每一样都被人好好收着，像是舍不得。', 'Everything put away with care, as if no one could bear to part with it.'),
+            ...G.verses.drawer.lines,
+            gg => gg.addVerse(gg, 'drawer'),
+          ]);
           g.say([
             L('五斗柜的抽屉里：几张辽宁省粮票，一张两块钱的纸币，还有一个存折。', 'In the drawer: a few Liaoning grain ration coupons, a two-yuan note, and a bankbook.'),
             L('粮票……买粮食还得凭票。', 'Ration coupons... you still need coupons to buy grain.'),
@@ -492,7 +545,13 @@
         id: 'sewing', sfx: g => (g.flag('light') && !g.flag('key') ? 'drawer' : 'examine'), name: L('缝纫机', 'Sewing machine'), x: 828, y: 246, w: 124, h: 172, walkX: 908,
         use(g) {
           if (!g.flag('light')) return g.say([L('黑乎乎的，摸了半天什么也没摸到。', 'Too dark. I fumble around but find nothing.')]);
-          if (g.flag('key')) return g.say([L('蝴蝶牌缝纫机。踏板上落着薄薄一层灰。', 'A Butterfly sewing machine. A thin layer of dust on the treadle.')]);
+          if (g.flag('key')) {
+            if (g.flag('albumSeen')) return g.say([L('蝴蝶牌缝纫机。抽屉里那本相册，我又轻轻放了回去。', 'The Butterfly sewing machine. I have put the album back in its drawer.')]);
+            return g.say([
+              L('抽屉最里面，还压着一本红绒面的相册。', 'At the very back of the drawer, a red velvet photo album.'),
+              L('第一页是一张结婚照。两个人都很年轻，笑得有点拘谨。不知为什么，我看了很久。', 'The first page is a wedding photo. Two young people, smiling a little stiffly. I do not know why I look for so long.'),
+            ], () => { g.set('albumSeen'); g.moment(g, 'album'); });
+          }
           g.say([
             L('蝴蝶牌缝纫机，黑漆描金。我拉开台面下的小抽屉——', 'A Butterfly sewing machine, black lacquer with gold. I open the little drawer below—'),
             L('一卷线、一把剪子……还有一把拴着红绳的钥匙。', 'A spool of thread, scissors... and a key on a red string.'),
@@ -512,7 +571,7 @@
       for (let x = -400; x <= W + 400; x += 70) { c.beginPath(); c.moveTo(480 + (x - 480) * 0.7, 400); c.lineTo(x, 540); c.stroke(); }
       R(c, '#5c2a1e', 0, 396, W, 8);
       drawDoor(c); drawCoat(c); drawPoster(c); drawAward(c); drawBed(c); drawComputer(c);
-      drawWindow(c, g); drawSill(c); drawRadiator(c);
+      drawWindow(c, g); drawSill(c); drawRadiator(c); drawMirror(c, g);
       drawCabinet(c, g); drawCalendar(c); drawSewing(c); drawBulb(c, g);
     },
 

@@ -73,6 +73,40 @@
       },
       Q.phoneHotspot('market', 828),
       {
+        id: 'queue', name: L('买冬储菜的长队', 'Queue for winter cabbage'), x: 712, y: 330, w: 84, h: 125, walkX: 745, sfx: 'cloth',
+        use(g) {
+          if (g.flag('queueSmile')) return g.say([L('队伍慢慢往前挪。那个扎红头绳的小女孩，已经不在队里了。', 'The queue inches forward. The little girl with the red hair-tie is no longer in it.')]);
+          g.say([
+            L('我排进买冬储菜的长队。门帘缝里钻进冷风，前面的人一动不动。', 'I join the long queue for winter cabbage. Cold air slips through the door curtain. Nobody ahead of me moves.'),
+            L('什么都不对。我不该在这里。心里烦得想大喊一声。', 'Nothing is right. I should not be here. I want to shout.'),
+            L('前面一个扎着红头绳的小女孩回过头，冲我笑了一下。', 'A little girl ahead of me, red ribbon in her hair, turns around and smiles at me.'),
+            L('只有一秒钟。她又转回去，拉住了妈妈的衣角。', 'Just for a second. Then she turns back and takes hold of her mother\'s coat.'),
+          ], () => { g.set('queueSmile'); g.moment(g, 'queue'); });
+        },
+      },
+      {
+        id: 'fish', name: L('铝盆里的活鱼', 'Live fish in a basin'), x: 566, y: 418, w: 78, h: 44, walkX: 605, sfx: 'ceramic',
+        use(g) {
+          g.say([
+            L('一只大铝盆里养着活鲫鱼，水面冒着白气。鱼贴着盆边，一圈一圈地游。', 'Live crucian carp in a big aluminium basin, steam rising from the water. They circle the rim, round and round.'),
+            ...G.verses.fish.lines,
+            gg => gg.addVerse(gg, 'fish'),
+          ]);
+        },
+      },
+      {
+        id: 'record', name: L('地摊上的旧唱片', 'Old record on a junk blanket'), x: 76, y: 426, w: 76, h: 42, walkX: 112, sfx: 'paper',
+        use(g) {
+          g.say([
+            L('门口铺着一块旧床单：缺了针的座钟、几本小人书，还有一张封套磨白了的旧唱片。', 'An old bedsheet by the entrance: a clock missing a hand, a few picture-story books, and a record in a sleeve worn white.'),
+            L('摊主：“喜欢就拿去吧。现在都听磁带了，这玩意儿没人要。”', 'Vendor: "Take it if you like. Everyone plays cassettes now. Nobody wants these."'),
+            L('我把它拿在手里。可这条街上，大概找不到一台能放它的留声机。', 'I hold it. There is probably no phonograph anywhere on this street to play it.'),
+            ...G.verses.record.lines,
+            gg => gg.addVerse(gg, 'record'),
+          ]);
+        },
+      },
+      {
         id: 'scale', name: L('杆秤与算盘', 'Steelyard and abacus'), x: 121, y: 309, w: 92, h: 56, walkX: 150, sfx: 'metal',
         use(g) {
           g.say([
@@ -121,6 +155,23 @@
       line(c, '#b7a58d', 2, [318, 364, 335, 409, 311, 414, 318, 364]);
       for (let k = 0; k < 4; k++) line(c, '#a29379', 1, [313, 390 + k * 6, 330, 387 + k * 6]);
       A.npc(c, 882, 400, { coat: '#7c7965', hat: '#655f50', scale: 0.6 });
+      A.npc(c, 724, 440, { coat: '#5f5a50', hat: '#4f5048', scale: 0.62 });
+      A.npc(c, 752, 440, { coat: '#7a5a52', scarf: '#8f7a62', scale: 0.6 });
+      if (!g.flag('queueSmile')) {
+        A.npc(c, 778, 446, { coat: '#8a6f6a', scarf: '#dfcba9', girl: true, facing: -1, scale: 0.42 });
+        A.circ(c, '#b8392f', 772, 362, 2.5);
+      }
+      // aluminium basin of live fish
+      A.ell(c, '#8d9393', 605, 446, 36, 13); A.ell(c, '#4d6870', 605, 444, 31, 9);
+      for (let k = 0; k < 3; k++) {
+        const a = g.time * 0.9 + k * 2.1;
+        A.ell(c, '#a7a17e', 605 + Math.cos(a) * 20, 444 + Math.sin(a) * 5, 6, 2.2);
+      }
+      // junk blanket: clock, picture books, an old record
+      poly(c, '#7d6e8a', [74, 468, 150, 468, 144, 440, 82, 440]);
+      circ(c, '#1d1b1b', 98, 452, 10); circ(c, '#a64a3a', 98, 452, 3);
+      R(c, '#b8a27a', 114, 444, 14, 10); R(c, '#c8b890', 118, 452, 14, 10);
+      R(c, '#6d5a42', 134, 440, 10, 16); circ(c, '#ddd2b5', 139, 446, 3.5);
       if (g.state.flags.phoneLocation === 'market') A.npc(c, 828, 451, { coat: '#4b3830', scarf: '#9a8457', phone: true });
       R(c, 'rgba(57,46,26,0.12)', 0, 0, 960, 540);
       A.routeLabels(c, g, L('大西路', 'Daxi Road'), null);

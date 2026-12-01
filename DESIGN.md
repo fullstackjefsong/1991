@@ -25,7 +25,7 @@ Walk to screen edges to cross between adjacent areas. Doors and the school gate 
 The map is a stylized, compact neighborhood, not a surveyed reconstruction of actual distances or 1991 street layouts. The school is an informed reconstruction awaiting personal reference material.
 
 1. **陌生的房间 Bedroom** — winter in a Shenyang apartment.
-   - Opening: an automatic 11-second waking sequence cuts from darkness to a heavily blurred glimpse, back to darkness, then a clearer view that slowly settles into focus. Walking and notebook access wait until it ends; audio/language controls stay available. Reduced-motion mode uses fixed focus steps. Interrupted introductions replay; completed saves skip the sequence.
+   - Opening: an automatic ~18-second waking sequence: an epigraph in darkness, a heavily blurred glimpse, darkness again with the stamped 2:01 AM verse, then a clearer view that slowly settles into focus. Walking and notebook access wait until it ends; audio/language controls stay available. Reduced-motion mode uses fixed focus steps. Interrupted introductions replay; completed saves skip the sequence.
    - Puzzle chain: pull light switch → can see sewing-machine drawer → key → door. The light toggles both ways; its warm glow gently dips and recovers. Reduced-motion mode keeps the light steady.
    - TV: repeatedly examine to tune 新闻联播 → 正大综艺 → 雪山飞狐 → repeat. Each has original abstract visuals and tuning static. All three must be seen for the "nothing contemporary" clue.
    - Reveal: poster (Asian Games 1990, yellowing) + TV (1991 《雪山飞狐》) + calendar (December, lunar 辛未年) ⇒ December 1991. Finding the key and reading the clues opens the door onto the street; returning to the room remains possible.
@@ -55,6 +55,9 @@ The meeting begins with a pause and warm light spilling from a doorway behind he
 > 我叫于欠。
 
 After her answer, names are never spoken again. Over about 16 seconds the world slowly whites out from where she stands, swallowing the scene, grain and UI. Nine short lines surface one at a time inside the light. They turn "the way home" into the realization that what he sought was never a place, but decades of a slow-burning, nameless longing, ending on 「我找到了。」. The music dissolves into a final held chord (`AU.dissolve`), and the game arrives directly at a light ending card with no fade to black. The card also avoids names. Saving before the exchange allows retrying it; saving after the completed exchange resumes at the ending.
+
+## 拾遗 · gathered verses (`js/verses.js`)
+Eighteen lines from the author's poetry collection 纷飞的岁月中 are woven into optional objects (mirror, glass of water, album, snowfall, dance hall, cabbage queue, fish, old record, statues game, untouched snow, snow fort, register, hesitation, reflection, final walk). `G.addVerse` keeps each one once in `state.verses`, which is listed on the notebook's final 拾遗 page. Five entries carry a timestamp (五个一瞬间) and play through `G.moment` as a card. Verses never gate progress, and no poet credit is shown in game. A few afterglow and end-card lines are drawn from the poems too; they must stay name-free.
 
 ## Period checklist (verify before adding)
 December 1991 references: Panpan/亚运会 posters, 新闻联播, 正大综艺, the 1991 《雪山飞狐》, 中华学习机, 粮票 (abolished 1993), 4th-series RMB, 双卡录音机, 牡丹 TV, 蝴蝶 sewing machine, 暖壶, 搪瓷缸, cast-iron radiators, 冬储大白菜, 二八自行车, 拉线开关, painted 墙围.

@@ -68,6 +68,29 @@
       },
       Q.phoneHotspot('street', 820),
       {
+        id: 'snowfall', name: L('飘落的雪', 'Falling snow'), x: 190, y: 30, w: 150, h: 120, walkX: 300, sfx: 'cloth',
+        use(g) {
+          g.say([
+            L('我摘下手套，伸出手。一片雪落在掌心，还没看清它的样子，就化了。', 'I pull off a glove and hold out my hand. A snowflake lands in my palm and melts before I can see its shape.'),
+            ...G.verses.snow.lines,
+            gg => gg.addVerse(gg, 'snow'),
+          ]);
+        },
+      },
+      {
+        id: 'dance', name: L('菜行楼上的舞厅', 'Dance hall above the market'), x: 760, y: 138, w: 176, h: 98, walkX: 860, sfx: 'door',
+        use(g) {
+          if (g.flag('danceSeen')) return g.say([L('楼上的彩灯还在转。慢四的旋律从窗缝里漏下来，我没有再上去。', 'The colored lights still turn upstairs. A slow foxtrot leaks through the window. I do not go up again.')]);
+          g.say([
+            L('菜行楼上是一间舞厅。窗户里转着彩灯，隐约传来慢四的音乐。', 'Above the market is a dance hall. Colored lights turn behind its windows; a slow foxtrot drifts down.'),
+            L('我顺着窄楼梯走上去，掀开厚厚的棉门帘。', 'I climb the narrow stairs and push aside the heavy padded curtain.'),
+          ], () => {
+            g.player.target = null; g.player.action = null; g.keys = {};
+            g.cinematic = { stage: 'dance', time: 0, speaking: false };
+          });
+        },
+      },
+      {
         id: 'marketWay', name: L('前往大西菜行', 'Continue to Daxi Market'), x: 897, y: 350, w: 63, h: 153, walkX: 932, sfx: null,
         use: g => g.goto('market', 65),
       },
@@ -96,6 +119,14 @@
       R(c, '#787c70', 590, 221, 125, 178);
       for (let i = 0; i < 9; i++) line(c, '#3c514b', 3, [592 + i * 15, 222, 592 + i * 15, 399]);
       R(c, '#8e8978', 737, 238, 223, 170); R(c, '#bfbaa5', 737, 240, 223, 11);
+      R(c, '#6d675b', 768, 150, 160, 88); R(c, '#5a5449', 762, 144, 172, 8);
+      for (let k = 0; k < 4; k++) {
+        const hue = ['#c86a7a', '#6a8ac8', '#c8b06a', '#7ac88e'][(k + Math.floor(g.time * 1.5)) % 4];
+        R(c, '#2b2730', 780 + k * 37, 186, 26, 36);
+        c.save(); c.globalAlpha = 0.45; R(c, hue, 780 + k * 37, 186, 26, 36); c.restore();
+      }
+      c.save(); c.globalAlpha = 0.75 + 0.2 * Math.sin(g.time * 3);
+      T(c, '#e9a3a8', '红 星 舞 厅', 848, 176, 16, 'center'); c.restore();
       T(c, '#d2c3a6', '大西菜行 →', 842, 284, 23, 'center');
       A.snowGround(c);
       A.bicycle(c, 360, 427);
@@ -104,6 +135,48 @@
       A.npc(c, 187, 383, { coat: '#777264', scarf: '#9e6257', scale: 0.53 });
       if (g.state.flags.phoneLocation === 'street') A.npc(c, 820, 450, { coat: '#4b3830', phone: true, scarf: '#9a8457' });
       A.routeLabels(c, g, L('房间', 'Room'), L('大西菜行', 'Daxi Market'));
+    },
+    front(c, g) {
+      if (!g.cinematic) A.snowfall(c, g.time, 30, 0.55);
+    },
+    update(g, dt) {
+      const shot = g.cinematic;
+      if (!shot || shot.stage !== 'dance') return;
+      shot.time += dt;
+      if (shot.time < 1.5 || shot.speaking) return;
+      shot.speaking = true;
+      g.say([
+        L('灯光一圈一圈扫过舞池。一对对舞伴慢慢地转，没有人注意到我。', 'Light sweeps the floor in circles. Couples turn slowly. Nobody notices me.'),
+        L('我在墙边的椅子上坐下。心里想着一个人，却连邀请谁跳一支舞的勇气都没有。', 'I sit on a chair by the wall. Someone is in my thoughts, yet I lack the courage to ask anyone to dance.'),
+        L('舞池那一头，也有一个人默默地坐着，像我一样。', 'Across the floor, someone else sits silently, just like me.'),
+        L('我站起来，他也站起来。', 'I stand. So does he.'),
+        L('……是一整面墙的镜子。', '...It is a mirrored wall.'),
+      ], () => { g.cinematic = null; g.set('danceSeen'); g.moment(g, 'dance'); });
+    },
+    over(c, g) {
+      const shot = g.cinematic;
+      if (!shot || shot.stage !== 'dance') return;
+      c.save(); c.globalAlpha = Math.min(1, shot.time / 1.2);
+      R(c, '#140f18', 0, 0, 960, 540);
+      R(c, '#2a2026', 0, 410, 960, 130);
+      // mirrored wall on the right
+      R(c, '#4a3c30', 640, 60, 300, 360); R(c, '#1d1a26', 652, 72, 276, 336);
+      for (let k = 0; k < 14; k++) {
+        const a = g.time * 0.7 + k * 0.45;
+        c.save(); c.globalAlpha = 0.18;
+        A.circ(c, ['#d07080', '#7090d0', '#d0c070', '#80d090'][k % 4], 480 + Math.cos(a) * 420, 230 + Math.sin(a * 1.3) * 160, 26);
+        c.restore();
+      }
+      for (let k = 0; k < 3; k++) {
+        const x = 300 + k * 110 + Math.sin(g.time * 0.8 + k) * 12;
+        A.npc(c, x - 12, 440, { coat: '#3b3340', scale: 0.7 });
+        A.npc(c, x + 12, 440, { coat: '#4a3a44', girl: true, facing: -1, scale: 0.66 });
+      }
+      R(c, '#3a2e26', 120, 380, 60, 8); R(c, '#3a2e26', 124, 388, 6, 34); R(c, '#3a2e26', 170, 388, 6, 34);
+      A.player(c, 150, 440, 1, 0, false);
+      c.save(); c.globalAlpha *= 0.55; A.player(c, 790, 440, -1, 0, false); c.restore();
+      R(c, 'rgba(160,170,190,0.08)', 652, 72, 276, 336);
+      c.restore();
     },
   };
 })();

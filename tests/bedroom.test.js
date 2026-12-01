@@ -24,10 +24,12 @@ function bedroom(state = { flags: {}, clues: [] }, reducedMotion = false) {
       g.scenes.bedroom.onClue(g, id);
     },
   };
-  vm.runInNewContext(source, {
+  const context = vm.createContext({
     G: g, A: {}, AU: { play: name => sounds.push(name) },
     window: { matchMedia: () => ({ matches: reducedMotion }) },
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'verses.js'), 'utf8'), context);
+  vm.runInContext(source, context);
   const scene = g.scenes.bedroom;
   const dialogue = [];
   function use(id) {
@@ -52,16 +54,17 @@ test('waking alternates darkness and increasingly clear glimpses before dialogue
     const b = bedroom(undefined, reduced);
     b.scene.intro(b.g);
     assert.equal(b.scene.wakingView(b.g).darkness, 1);
-    b.scene.update(b.g, 2.5);
+    assert.ok(b.scene.wakingView(b.g).caption.lines.length, 'the epigraph opens in darkness');
+    b.scene.update(b.g, 8);
     const hazy = b.scene.wakingView(b.g);
     assert.ok(hazy.blur >= 10 && hazy.darkness < 0.5);
     b.scene.update(b.g, 2.3);
     assert.equal(b.scene.wakingView(b.g).darkness, 1);
-    b.scene.update(b.g, 2.5);
+    b.scene.update(b.g, 3.8);
     const focused = b.scene.wakingView(b.g);
     assert.ok(focused.blur < hazy.blur && focused.darkness < hazy.darkness);
     assert.equal(b.g.flag('introDone'), false);
-    b.scene.update(b.g, 4);
+    b.scene.update(b.g, 4.4);
     assert.equal(b.g.cinematic, null);
     assert.equal(b.scene.wakingView(b.g), null);
     assert.equal(b.g.flag('introDone'), false, 'quitting before the intro dialogue ends must replay the opening');

@@ -9,18 +9,24 @@
     L('我一直以为，自己在找回家的路。', 'All this time, I thought I was looking for the way home.'),
     L('原来我找的，从来不是一个地方。', 'But what I was looking for was never a place.'),
     L('是几十年里，在人群中一次次下意识的回头。', 'It was decades of turning in crowds, never knowing who I hoped to see.'),
-    L('是每一个黄昏，心里那一小块说不出名字的空。', 'It was every dusk, a small hollow in my chest that had no name.'),
-    L('是没写完的信，没说出口的话，和一条总也走不到头的路。', 'Unfinished letters. Unspoken words. A road that never seemed to end.'),
+    L('就让我用无声的声音，歌唱你的名字。', 'Let me sing your name in a voice without sound.'),
+    L('就这么几十年都过去了，连我都沧桑了，又遇见了你。', 'And so the decades passed; even I grew weathered; and then I met you again.'),
     L('她望着我。她的眼里，有和我一样漫长的等待。', 'She looks at me. In her eyes is the same long waiting.'),
-    L('我们在各自的岁月里慢慢老去，又在这里，重新年轻。', 'We each grew old slowly, in separate years. And here, we are young again.'),
+    L('我是风，你是柳絮。', 'I am the wind; you are the willow catkins.'),
     L('我找到了。', 'I have found it.'),
   ];
   const FIRST = 3, GAP = 5, FADE = 1.4, WHITE = 16, LAST_HOLD = 7;
   const LINE_AT = i => FIRST + i * GAP;
   const ease = x => x * x * (3 - 2 * x);
+  const BEACH = 8;
+  let kidsPlay = 0;
+  const meeting = g => g.cinematic && (g.cinematic.stage === 'opening' || g.cinematic.stage === 'answered');
 
   function meet(g) {
     g.say([
+      L('雪又下起来了。我穿过操场，走向她。', 'It has started snowing again. I cross the playground toward her.'),
+      ...G.verses.blackdot.lines,
+      gg => gg.addVerse(gg, 'blackdot'),
       L('这一次，我没有转身走开。', 'This time, I do not turn away.'),
       L('如果整个世界都不认识我，至少，我可以先告诉一个人自己的名字。', 'If nobody in this world knows me, I can begin by telling one person my name.'),
     ], () => {
@@ -75,6 +81,7 @@
             g.flag('registerStarted')
               ? L('不是漏掉了我的名字。是属于我的那一页，还根本不存在。', 'My name was not left out. The page that belongs to me does not exist yet.')
               : L('也许该问问校门边的值班师傅。', 'Perhaps I should ask the caretaker by the gate.'),
+            ...(g.flag('registerStarted') ? [...G.verses.concept.lines, gg => gg.addVerse(gg, 'concept')] : []),
           ], () => { if (g.flag('registerStarted')) Q.complete(g, 'register'); });
         },
       },
@@ -99,7 +106,45 @@
             L('先去找找回家的办法吧。也许找到熟悉的人，我就不会这么无措了。', 'I should find a way home first. Perhaps finding someone familiar will make me feel less lost.'),
           ] : [
             L('我又绕到了这里。明明想开口，却还是低下了头。', 'I find myself here again. I want to speak, yet I lower my eyes.'),
+            ...G.verses.waiting.lines,
+            gg => gg.addVerse(gg, 'waiting'),
             L(`还有些回家的线索没有问完。笔记里记着：已经走过 ${Q.count(g)} 条路，至少再试试别的。`, `There are still ways home I have not tried. My notes record ${Q.count(g)} finished leads. I should try the others.`),
+          ]);
+        },
+      },
+      {
+        id: 'kids', name: L('玩木头人的孩子', 'Children playing statues'), x: 560, y: 320, w: 82, h: 85, walkX: 600, sfx: 'talk',
+        use(g) {
+          g.say([
+            L('两个孩子在玩“一二三，木头人”。我一迈步，他们就僵住；我一停下，他们又跑起来。', 'Two children are playing "one, two, three, statues". When I move, they freeze; when I stop, they run again.'),
+            L('扎小辫的那个冲同伴喊，声音在空操场上回荡：', 'The one with pigtails shouts to her friend, her voice echoing across the empty playground:'),
+            ...G.verses.kids.lines,
+            L('他们笑着定住了。好像整个操场，连同这个冬天，都跟着一动不动。', 'They freeze, laughing. As though the whole playground, the whole winter, holds still with them.'),
+            gg => gg.addVerse(gg, 'kids'),
+          ]);
+        },
+      },
+      {
+        id: 'snowbed', name: L('没人踩过的积雪', 'Untouched snow'), x: 92, y: 446, w: 54, h: 54, walkX: 120, sfx: 'cloth',
+        use(g) {
+          if (g.flag('beachSeen')) return g.say([L('雪地上留着一个人形的印子。是我刚才躺过的地方。', 'A body-shaped hollow in the snow. Where I lay down a little while ago.')]);
+          g.say([
+            L('墙角有一片积雪，平平整整，一个脚印也没有。', 'In the corner by the wall lies a patch of snow, smooth and unmarked.'),
+            L('我没能说服自己走开。我躺了下去，闭上了眼睛。', 'I cannot talk myself into walking past. I lie down and close my eyes.'),
+          ], () => {
+            g.player.target = null; g.player.action = null; g.keys = {};
+            g.cinematic = { stage: 'beach', time: 0 };
+          });
+        },
+      },
+      {
+        id: 'fort', name: L('雪堆的城堡', 'Snow fort'), x: 638, y: 400, w: 58, h: 44, walkX: 655, sfx: 'cloth',
+        use(g) {
+          g.say([
+            L('孩子们用雪砌了一座小城堡，城墙上插着一根冰棍棍当旗杆。', 'The children have built a little snow castle, with a popsicle stick for a flagpole.'),
+            L('太阳一出来，它就会一点一点塌下去。他们好像一点也不在乎。', 'When the sun comes out it will slump, bit by bit. They do not seem to mind at all.'),
+            ...G.verses.fort.lines,
+            gg => gg.addVerse(gg, 'fort'),
           ]);
         },
       },
@@ -111,9 +156,16 @@
       },
     ],
     update(g, dt) {
+      if (!g.player.walking) kidsPlay += dt;
       const shot = g.cinematic;
       if (!shot) return;
       shot.time += dt;
+      if (shot.stage === 'beach') {
+        if (shot.time >= BEACH && !shot.done) {
+          shot.done = true; g.cinematic = null; g.set('beachSeen'); g.moment(g, 'beach');
+        }
+        return;
+      }
       if (shot.stage === 'opening' && shot.time >= 3 && !shot.speaking) {
         shot.speaking = true;
         g.say([
@@ -163,9 +215,16 @@
       line(c, '#975b3e', 3, [871, 215, 902, 215]);
       for (let k = 0; k < 4; k++) line(c, '#a7a48b', 1, [874 + k * 8, 216, 879 + k * 4, 235]);
       A.npc(c, 184, 445, { coat: '#646953', hat: '#5d6353' });
-      A.npc(c, 590, 393, { coat: '#637a76', scarf: '#a44c3c', scale: 0.51 });
-      A.npc(c, 619, 390, { coat: '#8b7664', scarf: '#a44c3c', scale: 0.48 });
-      if (g.cinematic) {
+      const run = reducedMotion.matches ? 0 : Math.sin(kidsPlay * 1.4) * 22;
+      A.npc(c, 590 + run, 393, { coat: '#637a76', scarf: '#a44c3c', scale: 0.51, facing: Math.cos(kidsPlay * 1.4) < 0 ? -1 : 1 });
+      A.npc(c, 619 - run * 0.7, 390, { coat: '#8b7664', scarf: '#a44c3c', girl: true, scale: 0.48, facing: -1 });
+      A.ell(c, '#f3f0e6', 120, 480, 28, 8);
+      if (g.flag('beachSeen')) A.ell(c, '#ddd8c8', 120, 480, 18, 4);
+      // snow fort
+      for (let k = 0; k < 4; k++) R(c, '#eeeadf', 642 + k * 13, 418, 11, 20);
+      for (let k = 0; k < 3; k++) R(c, '#e2ddcf', 648 + k * 13, 406, 9, 12);
+      line(c, '#9c7a4a', 2, [668, 406, 668, 390]); poly(c, '#b8392f', [668, 390, 678, 394, 668, 398]);
+      if (meeting(g)) {
         const a = reducedMotion.matches || g.cinematic.stage === 'answered' ? 0.7 : Math.min(0.7, g.cinematic.time / 6);
         const glow = c.createRadialGradient(765, 303, 10, 765, 303, 295);
         glow.addColorStop(0, `rgba(255,239,183,${a})`); glow.addColorStop(1, 'rgba(255,239,183,0)');
@@ -177,7 +236,8 @@
     },
     front(c, g) {
       const shot = g.cinematic;
-      if (!shot) return;
+      if (!meeting(g)) return;
+      A.snowfall(c, g.time, 45 + Math.round(G.scenes.school.glare(g) * 60), 0.7);
       const w = G.scenes.school.glare(g);
       R(c, `rgba(12,10,9,${0.8 * (1 - w)})`, 0, 48, 960, 21);
       R(c, `rgba(12,10,9,${0.8 * (1 - w)})`, 0, 501, 960, 39);
@@ -191,6 +251,26 @@
     glare: g => (g.cinematic && g.cinematic.stage === 'answered' ? ease(Math.min(1, g.cinematic.time / WHITE)) : 0),
     over(c, g) {
       const shot = g.cinematic, w = G.scenes.school.glare(g);
+      if (shot && shot.stage === 'beach') {
+        // Eyes closed in the snow: a silver beach surfaces, then fades back.
+        const a = Math.max(0, Math.min(1, shot.time / 1.8, (BEACH - shot.time) / 1.8));
+        c.save(); c.globalAlpha = a;
+        const sky = c.createLinearGradient(0, 0, 0, 300);
+        sky.addColorStop(0, '#9aa4ae'); sky.addColorStop(1, '#e6e8e6');
+        c.fillStyle = sky; c.fillRect(0, 0, 960, 300);
+        R(c, '#8796a2', 0, 260, 960, 70);
+        for (let k = 0; k < 6; k++) {
+          const y = 272 + k * 10, s = reducedMotion.matches ? 0 : Math.sin(g.time * 0.8 + k) * 30;
+          line(c, 'rgba(236,240,242,0.55)', 1.5, [80 + s + k * 40, y, 400 + s + k * 30, y]);
+          line(c, 'rgba(236,240,242,0.4)', 1.5, [520 - s, y + 4, 880 - s - k * 20, y + 4]);
+        }
+        const sand = c.createLinearGradient(0, 320, 0, 540);
+        sand.addColorStop(0, '#d4d6d2'); sand.addColorStop(1, '#b6b9b8');
+        c.fillStyle = sand; c.fillRect(0, 320, 960, 220);
+        line(c, 'rgba(248,250,250,0.8)', 2, [0, 324, 240, 330, 520, 322, 960, 328]);
+        c.restore();
+        return;
+      }
       if (!w) return;
       R(c, `rgba(252,248,238,${Math.pow(w, 1.6)})`, 0, 0, 960, 540);
       AFTERGLOW.forEach((line, i) => {

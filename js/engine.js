@@ -72,7 +72,7 @@
       G.fade.a = 1; G.fadeTo(0);
       if (G.flag('finished') || G.flag('met')) { G.mode = 'end'; G.queue = []; G.fade.a = 0; G.fadeTo(0); }
     } else {
-      G.state = { scene: 'bedroom', x: 300, flags: {}, clues: [] };
+      G.state = { scene: 'bedroom', x: 300, flags: {}, clues: [], verses: [] };
       const s = G.scenes.bedroom; P.x = s.startX; P.facing = 1;
       if (G.world) G.world.init(G);
       G.fade.a = 1; G.fade.target = 1; G.save();
@@ -314,6 +314,15 @@
       }
     }
     const pageSize = 10;
+    // 拾遗: gathered verse lines start on their own page.
+    const verses = G.verses ? (G.state.verses || []).filter(id => G.verses[id]) : [];
+    if (verses.length) {
+      while (rows.length % pageSize) rows.push({ text: '', color: '#3a2a1c' });
+      rows.push({ text: G.t(G.L(`—— 拾遗 · 纷飞的岁月中  ${verses.length} / ${Object.keys(G.verses).length} ——`, `— Gathered verses  ${verses.length} / ${Object.keys(G.verses).length} —`)), color: '#7a4a2a' });
+      for (const id of verses) {
+        for (const [i, ln] of wrap(G.t(G.verseText(id)), w - 100).entries()) rows.push({ text: (i ? '     ' : '  ') + ln, color: '#4e3f5c' });
+      }
+    }
     G.notePages = Math.max(1, Math.ceil(rows.length / pageSize));
     G.notePage = Math.min(G.notePage, G.notePages - 1);
     rows.slice(G.notePage * pageSize, (G.notePage + 1) * pageSize).forEach((row, i) => {
@@ -348,6 +357,7 @@
     const fl = 0.85 + Math.sin(G.time * 1.3) * 0.1;
     c.globalAlpha = fl; A.text(c, '#e9d6ae', '一九九一', W / 2, 230, 72, 'center'); c.globalAlpha = 1;
     A.text(c, '#a8916a', '1991', W / 2, 280, 26, 'center');
+    A.text(c, '#6f5f45', '纷飞的岁月中', W / 2, 318, 16, 'center');
     A.text(c, '#c9b48a', G.t(resumeAvailable
       ? G.L('点击或按回车继续', 'Click or press Enter to continue')
       : G.L('点击或按回车开始', 'Click or press Enter to begin')), W / 2, 370, 20, 'center');
@@ -406,6 +416,13 @@
           c.drawImage(wakingFrames.sharp, 0, 0, W, H); c.globalAlpha = 1;
         }
         c.fillStyle = `rgba(0,0,0,${waking.darkness})`; c.fillRect(0, 0, W, H);
+        const cap = waking.caption;
+        if (cap && cap.alpha > 0) {
+          c.globalAlpha = cap.alpha;
+          const y0 = H / 2 - (cap.lines.length - 1) * 22;
+          cap.lines.forEach((l, i) => A.text(c, i === 0 && cap.stamp ? '#8c7a5a' : '#cdb98f', G.t(l), W / 2, y0 + i * 44, i === 0 && cap.stamp ? 18 : 23, 'center'));
+          c.globalAlpha = 1;
+        }
         drawAudioUI();
       } else {
         if (s.over) s.over(c, G);

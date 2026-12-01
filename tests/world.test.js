@@ -15,6 +15,7 @@ function game(saved, random = () => 0) {
     has: id => g.state.clues.some(clue => clue.id === id),
     save() {},
     say: (lines, done) => queue.push({ lines, done }),
+    showCard: (lines, done) => done(),
     addClue(id, text) { if (!g.has(id)) g.state.clues.push({ id, text }); },
     goto(id, x) {
       g.state.scene = id; g.state.x = x; g.player.x = x;
@@ -27,7 +28,7 @@ function game(saved, random = () => 0) {
     G: g, A: {}, AU: { play: name => sounds.push(name), setMood() {}, dissolve() {} },
     window: { matchMedia: () => ({ matches: false }) },
   });
-  for (const file of ['world.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
+  for (const file of ['verses.js', 'world.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), context);
   }
   g.world.init(g, random);
@@ -139,6 +140,19 @@ test('any three quests unlock courage, but speaking to her is still a deliberate
     const after = [...run.g.scenes.school.afterglow, ...run.g.world.endText].flatMap(l => [l.zh, l.en]).join('\n');
     assert.doesNotMatch(after, /木于丁|于欠|Mu Yuding|Yu Qian/, 'names are not repeated after the exchange');
   }
+});
+
+test('verses are gathered once each, and moments resolve to notebook entries', () => {
+  const run = game();
+  for (const id of ['queue', 'fish', 'record', 'queue', 'fish']) run.use('market', id);
+  for (const id of ['kids', 'fort', 'snowbed']) run.use('school', id);
+  assert.equal(run.g.cinematic.stage, 'beach');
+  run.g.scenes.school.update(run.g, 9); run.drain();
+  assert.equal(run.g.cinematic, null);
+  run.use('school', 'snowbed');
+  assert.deepEqual([...run.g.state.verses].sort(), ['beach', 'fish', 'fort', 'kids', 'queue', 'record']);
+  assert.equal(run.g.flag('queueSmile'), true);
+  for (const id of run.g.state.verses) assert.ok(run.g.verseText(id).zh.length > 4);
 });
 
 test('quitting during the realization does not permanently lock the finale', () => {
