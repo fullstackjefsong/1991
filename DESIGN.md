@@ -1,0 +1,81 @@
+# 一九九一 (1991) — Design Sheet
+
+## Pitch
+An unnamed person wakes up in an unfamiliar room. By exploring a stylized early-1990s Shenyang, they realize it is **December 1991** and their familiar life does not exist yet. In a school playground, a meeting restores their name and suggests a connection across time. Moody, nostalgic, no action.
+
+## Pillars
+- **Nostalgia through objects** — every interactable is a period-accurate detail people who lived through it will recognize.
+- **Gradual realization** — clues escalate from "odd but timeless" → "clearly the era" → exact date.
+- **Minimal physics** — walk left/right on a single floor line, examine, talk. No jumping/combat.
+- **Look** — Another World-style flat polygons, warm faded palette, film grain + vignette.
+- **Title** — the SONG Labs emblem appears above the game title as a small circular seal.
+- **Continue / new game** — starting resumes saved progress in the same browser when the intro is complete. A separate New game button (or R) starts fresh; opening the page itself stays on the title screen.
+- **Walkthrough access** — a near-background-dark book icon in the title screen's lower-right corner opens the guide; its keyboard focus indicator remains visible.
+
+## Controls
+- Mouse/touch: click floor to walk, click object to walk there and examine.
+- Keyboard: ←/→ (A/D) walk, E/Space/Enter examine/advance, N notebook, L 中/EN toggle, M music, S sound effects, R (title/end) restart.
+- Notebook: left/right arrows or click the page-number row to turn pages; N or click elsewhere to close.
+
+## Connected neighborhood
+Walk to screen edges to cross between adjacent areas. Doors and the school gate also work by clicking or pressing E. All routes can be retraced; there are no location menus or one-way chapter endings.
+
+`Bedroom <-> Daxi Road <-> Daxi Market`; the school gate on Daxi Road leads into the playground and back.
+
+The map is a stylized, compact neighborhood, not a surveyed reconstruction of actual distances or 1991 street layouts. The school is an informed reconstruction awaiting personal reference material.
+
+1. **陌生的房间 Bedroom** — winter in a Shenyang apartment.
+   - Opening: an automatic 11-second waking sequence cuts from darkness to a heavily blurred glimpse, back to darkness, then a clearer view that slowly settles into focus. Walking and notebook access wait until it ends; audio/language controls stay available. Reduced-motion mode uses fixed focus steps. Interrupted introductions replay; completed saves skip the sequence.
+   - Puzzle chain: pull light switch → can see sewing-machine drawer → key → door. The light toggles both ways; its warm glow gently dips and recovers. Reduced-motion mode keeps the light steady.
+   - TV: repeatedly examine to tune 新闻联播 → 正大综艺 → 雪山飞狐 → repeat. Each has original abstract visuals and tuning static. All three must be seen for the "nothing contemporary" clue.
+   - Reveal: poster (Asian Games 1990, yellowing) + TV (1991 《雪山飞狐》) + calendar (December, lunar 辛未年) ⇒ December 1991. Finding the key and reading the clues opens the door onto the street; returning to the room remains possible.
+   - Isolation: search pockets and the hanging coat for the missing cellphone; examine the bed and drawers for more hints. The only computer is an unusable 中华学习机 beneath the bed, missing its power adapter. These are optional discoveries, not extra door locks.
+   - Old saves retain their progress and revealed state; date-related notes update to December. The former one-station TV clue must be earned again by tuning all three stations.
+2. **大西路 Daxi Road** — apartment entrance, 中国邮电 booth and postbox, paper street map, newspaper seller, bicycles, coal smoke, school entrance.
+3. **大西菜行 Daxi Market** — enclosed market hall inspired by the 1986 roofed market, mesh shopping bags, grain stall, steaming tofu, winter cabbage, a regular shopper, and vendors.
+4. **大西四小学 Daxi Fourth School playground** — reconstructed brick school, red scarves, caretaker, register on a bench, noticeboard, basketball hoop, bare trees, and a waiting girl about the protagonist's age.
+
+## Side quests and progression
+Complete **any three of four** quests, in any order. Bedroom clues and ambient observations do not count toward this threshold. N lists progress and follow-up hints. Quest completion is idempotent.
+
+- **借一通电话:** a helpful businessman with a 大哥大 appears in exactly one location, randomized between street and market once per playthrough and saved. The newspaper seller points to him. The protagonist dials his own cellphone and home numbers; both are not in service. No real numbers are requested, shown, stored, or called.
+- **一封寄不到的信:** ask the postal clerk, inspect the adjacent street map, return to her. The home address belongs to an apartment complex not yet built.
+- **熟悉的人去了哪里:** ask the market regular, question the tofu seller, return to the regular. Everyone is kind, but nobody recognizes the people from the protagonist's life.
+- **登记簿里没有我:** talk to the caretaker and inspect the playground register (either order). The remembered years have not happened; there is no entry belonging to him.
+
+After the third completed quest, a reflection makes isolation in 1991 emotionally certain and unlocks courage. If interrupted by quitting, the reflection resumes on re-entry. No specific quest, including the phone quest, is mandatory.
+
+## Playground finale
+The girl is visible from the first school visit. Early attempts to talk produce shy, hesitant observations; repeat attempts alone cannot bypass the quest threshold. Even after courage unlocks, the player must choose to approach her.
+
+The meeting begins with a pause and warm light spilling from a doorway behind her. The music resolves into a C-major voicing. The protagonist remembers his name:
+
+> 我叫木于丁，你叫什么名字？
+>
+> 我叫于欠。
+
+After her answer, names are never spoken again. Over about 16 seconds the world slowly whites out from where she stands, swallowing the scene, grain and UI. Nine short lines surface one at a time inside the light. They turn "the way home" into the realization that what he sought was never a place, but decades of a slow-burning, nameless longing, ending on 「我找到了。」. The music dissolves into a final held chord (`AU.dissolve`), and the game arrives directly at a light ending card with no fade to black. The card also avoids names. Saving before the exchange allows retrying it; saving after the completed exchange resumes at the ending.
+
+## Period checklist (verify before adding)
+December 1991 references: Panpan/亚运会 posters, 新闻联播, 正大综艺, the 1991 《雪山飞狐》, 中华学习机, 粮票 (abolished 1993), 4th-series RMB, 双卡录音机, 牡丹 TV, 蝴蝶 sewing machine, 暖壶, 搪瓷缸, cast-iron radiators, 冬储大白菜, 二八自行车, 拉线开关, painted 墙围.
+The TV uses period-inspired programming, not a verified simultaneous Shenyang broadcast schedule. Program names and original abstract graphics only; no clips, scripts, or theme songs are reproduced.
+Avoid: smartphones, payment QR codes, VCD, 5th-series RMB, post-1991 songs/shows. An expensive analog 大哥大 is an intentional period exception, not a modern cellphone.
+
+## Audio (`js/audio.js`, Web Audio, no asset files)
+- **Music:** original, minimal loop in C at 64 BPM using the Fmaj7–G6–Em7–Am7 chord turn common in '90s Mandopop ballads. It combines a soft electric piano with echo, warm pads, tape wobble and faint hiss. The first loop is pads only, then full and sparse melody alternate so it doesn't become repetitive.
+- **Moods:** `AU.setMood('winter' | 'alone' | 'meeting')` lowers the score during the isolation passage and resolves it with an original warm piano phrase during the meeting. Music and effects retain independent mute buses.
+- **SFX:** hotspots set `sfx: 'name'`, `sfx: g => name`, or `sfx: null`; the default is `'examine'`. Events in dialogue call `AU.play('name')`. Sounds: examine, paper, click, tv, tape, drawer, key, locked, door, glass, metal, cloth, ceramic, clue, reveal, talk, dial, unavailable, meeting.
+- **Toggles:** on-screen ♪ Music / Sound buttons on every screen, or M / S. Preferences are saved.
+
+## Tech
+- Plain HTML5 Canvas + vanilla JS, no build. `index.html` → `js/art.js` (drawing helpers), `js/engine.js` (loop/input/dialogue/notebook/save), `js/scenes/*.js` (one data+draw file per scene).
+- `walkthrough.html` is a bilingual illustrated guide, linked from the title screen. Its local screenshots are in `assets/walkthrough/`.
+- All text bilingual `{zh, en}` via `G.L(zh, en)`.
+- Shared story/quest state: `js/world.js`. Scene files own their artwork, residents, interactions, and edge exits.
+- Save: localStorage, including scene/position, one-time randomized NPC placement, partial quests, courage, and ending state. Earlier bedroom saves can continue into the neighborhood.
+
+## Adding a scene
+Copy `js/scenes/bedroom.js`, register `G.scenes.<id>`, add a `<script>` tag, connect with `G.goto('<id>', x)`.
+
+## Validation
+Run focused tests with `node --test tests\bedroom.test.js tests\world.test.js tests\walkthrough.test.js tests\title.test.js`.

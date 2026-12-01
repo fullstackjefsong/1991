@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>一九九一 · 图文攻略 / Walkthrough</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --background: #151513;
+    --surface: #211f1a;
+    --line: #554c3b;
+    --text: #eee5d3;
+    --muted: #c4b79f;
+    --gold: #d3b984;
+    --red: #994e3a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    color: var(--text);
+    background: radial-gradient(ellipse at 75% 0, #29251d 0, var(--background) 48rem);
+    font: 16px/1.75 "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  }
+  a { color: inherit; }
+  a:focus-visible { outline: 2px solid #f4d28e; outline-offset: 4px; }
+  .skip {
+    position: absolute; z-index: 3; left: 1rem; top: -5rem;
+    padding: .5rem 1rem; background: #f0dfbd; color: #201b14;
+  }
+  .skip:focus { top: 1rem; }
+  .site-bar, main, footer { width: min(1120px, calc(100% - 3rem)); margin: auto; }
+  .site-bar {
+    min-height: 92px; display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; border-bottom: 1px solid var(--line);
+  }
+  .brand { display: flex; align-items: center; gap: .8rem; text-decoration: none; }
+  .brand img { width: 48px; height: 48px; border-radius: 50%; }
+  .brand-label { color: var(--gold); font: 700 .7rem/1.4 Georgia, serif; letter-spacing: .16em; }
+  .brand-label span { display: block; color: var(--muted); font-weight: normal; letter-spacing: .06em; }
+  .back { color: var(--gold); font-size: .85rem; text-decoration: none; }
+  .back:hover, .toc a:hover { color: #fff0cf; text-decoration: underline; }
+  .hero {
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4rem;
+    padding: clamp(3rem, 8vw, 6rem) 0;
+  }
+  .eyebrow {
+    margin: 0 0 1rem; color: var(--gold); font-size: .73rem; font-weight: 700;
+    letter-spacing: .18em; text-transform: uppercase;
+  }
+  h1, h2, h3 { font-family: Georgia, "Noto Serif SC", "SimSun", serif; font-weight: normal; line-height: 1.25; }
+  h1 { margin: 0 0 1.3rem; font-size: clamp(3.2rem, 7vw, 5.7rem); letter-spacing: .08em; }
+  h1 span { display: block; margin-top: .5rem; color: var(--gold); font-size: .35em; letter-spacing: .25em; }
+  .hero p:not(.eyebrow) { max-width: 35rem; margin: .55rem 0; color: var(--muted); }
+  .hero .hero-zh { color: var(--text) !important; font-size: 1.1rem; }
+  .button {
+    display: inline-block; margin-top: 1.5rem; padding: .65rem 1rem;
+    border: 1px solid var(--gold); color: #f6e5c4; text-decoration: none; font-size: .9rem;
+  }
+  .button:hover { background: #3a3021; }
+  .cover { margin: 0; }
+  .cover img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
+  .cover figcaption { margin-top: .5rem; color: var(--muted); font-size: .75rem; letter-spacing: .04em; }
+  .notice {
+    display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 1rem 1.2rem;
+    border-left: 3px solid var(--red); background: #28221d; color: #e6d6c1; font-size: .9rem;
+  }
+  .toc {
+    display: flex; flex-wrap: wrap; gap: .7rem 1.5rem; padding: 1.4rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .toc a { color: var(--muted); font-size: .85rem; text-decoration: none; white-space: nowrap; }
+  .chapter { padding: clamp(3.5rem, 7vw, 5.5rem) 0; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+  .chapter-head { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.8rem; }
+  .chapter-head .eyebrow { margin-bottom: .6rem; }
+  h2 { margin: 0; font-size: clamp(2rem, 4vw, 3rem); }
+  h2 span { display: block; margin-top: .4rem; color: var(--gold); font-size: .47em; letter-spacing: .02em; }
+  .chapter-number { color: #6d5f48; font: 3.5rem/1 Georgia, serif; }
+  .copy-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+  .copy-pair p { margin: 0; }
+  .copy-pair [lang="en"] { color: var(--muted); }
+  .controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin-top: 2rem; background: var(--line); border: 1px solid var(--line); }
+  .control { padding: 1.15rem; background: var(--surface); }
+  .control p { margin: .5rem 0 0; font-size: .9rem; }
+  .control [lang="en"] { color: var(--muted); }
+  kbd {
+    display: inline-block; min-width: 1.7rem; padding: .08rem .4rem;
+    border: 1px solid #75674e; border-radius: 3px; color: #f2ddb5;
+    background: #171612; text-align: center; font: .85rem/1.4 system-ui, sans-serif;
+  }
+  .shot { margin: 2rem 0 0; border: 1px solid var(--line); background: #1d1b17; }
+  .shot-frame { position: relative; }
+  .shot img { display: block; width: 100%; height: auto; }
+  .pin {
+    position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+    display: grid; place-items: center; width: clamp(21px, 3vw, 31px); aspect-ratio: 1;
+    border: 1px solid #ffefd2; border-radius: 50%; color: #fff8e9; background: #8e3f30;
+    box-shadow: 0 1px 5px #000b; font: 700 .8rem/1 system-ui, sans-serif;
+  }
+  .shot figcaption { padding: 1rem 1.2rem; }
+  .caption-title { display: block; margin-bottom: .6rem; color: var(--gold); font-size: .75rem; letter-spacing: .07em; }
+  .legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem 1rem; padding: 0; margin: 0; list-style: none; }
+  .legend li { display: flex; gap: .55rem; align-items: start; color: var(--text); font-size: .83rem; line-height: 1.45; }
+  .legend b {
+    display: grid; flex: 0 0 1.3rem; place-items: center; height: 1.3rem;
+    border: 1px solid #d5a58b; border-radius: 50%; color: #f9e3cb; font: 700 .7rem system-ui, sans-serif;
+  }
+  .legend [lang="en"] { display: block; color: var(--muted); }
+  .directions { margin-top: 1.2rem; }
+  .direction { display: grid; grid-template-columns: 2.4rem 1fr; gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid #3e392e; }
+  .direction:last-child { border-bottom: 0; }
+  .ordinal { color: var(--gold); font: 1.1rem/1.75 Georgia, serif; }
+  .direction strong { color: #f2d5a3; }
+  .aside {
+    margin-top: 1.5rem; padding: 1.2rem 1.3rem; border: 1px solid var(--line); background: var(--surface);
+  }
+  .aside .eyebrow { margin-bottom: .6rem; }
+  .route {
+    margin: 1.6rem 0 0; padding: 1.2rem; border: 1px solid var(--line); color: #f0dab2;
+    background: var(--surface); text-align: center; font-family: Georgia, "SimSun", serif; line-height: 2;
+  }
+  .quest-title { margin: 2rem 0 .4rem; color: var(--gold); font-size: 1.15rem; }
+  .notebook-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: center; margin-top: 2rem; }
+  .notebook-layout .shot { margin: 0; }
+  .notebook-copy p { margin: 0 0 .8rem; }
+  .notebook-copy [lang="en"] { color: var(--muted); }
+  details { margin-top: 2rem; padding: 1rem 1.3rem; border: 1px solid var(--line); background: var(--surface); }
+  summary { color: var(--gold); cursor: pointer; }
+  details .copy-pair { margin-top: 1rem; }
+  footer { padding: 2rem 0 3rem; color: var(--muted); font-size: .8rem; }
+  footer p { margin: .4rem 0; }
+  @media (max-width: 720px) {
+    .site-bar, main, footer { width: min(100% - 2rem, 1120px); }
+    .hero, .notebook-layout { grid-template-columns: 1fr; gap: 2rem; }
+    .hero { padding: 3rem 0; }
+    .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .copy-pair { grid-template-columns: 1fr; gap: .5rem; }
+    .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .direction { grid-template-columns: 1.7rem 1fr; gap: .6rem; }
+    .chapter-number { font-size: 2.5rem; }
+  }
+  @media (max-width: 380px) {
+    .site-bar, main, footer { width: calc(100% - 1.5rem); }
+    .controls { grid-template-columns: 1fr; }
+    .legend { grid-template-columns: 1fr; }
+    .back { font-size: .75rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media print {
+    :root { color-scheme: light; --text: #17130e; --muted: #433a30; --gold: #60441c; --line: #9e9179; --surface: #f3eee4; }
+    body { background: white; }
+    .skip, .button, .back { display: none; }
+    .notice { color: #17130e; background: #f3eee4; }
+    .chapter, .shot, .control, .direction { break-inside: avoid; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#guide">跳至攻略 / Skip to the guide</a>
+<header class="site-bar">
+  <a class="brand" href="index.html" aria-label="返回游戏 / Back to the game">
+    <img src="assets/songlabslogo.png" width="48" height="48" alt="">
+    <span class="brand-label">SONG LABS<span>一九九一 / 1991</span></span>
+  </a>
+  <a class="back" href="index.html">← 返回游戏 / Back to game</a>
+</header>
+
+<main id="guide">
+  <section class="hero" aria-labelledby="page-title">
+    <div>
+      <p class="eyebrow">A player's guide / 玩家攻略</p>
+      <h1 id="page-title">一九九一 <span>1991</span></h1>
+      <p class="hero-zh" lang="zh-Hans">沿着这条冬天的路，一步一步找到答案。</p>
+      <p lang="en">A step-by-step companion for the journey through a winter in Shenyang.</p>
+      <a class="button" href="#controls">开始阅读 / Begin the guide ↓</a>
+    </div>
+    <figure class="cover">
+      <img src="assets/walkthrough/title.jpg" width="960" height="540" alt="《一九九一》游戏标题画面 / The title screen of 1991">
+      <figcaption>一九九一 · 游戏画面 / IN-GAME SCREENSHOT</figcaption>
+    </figure>
+  </section>
+
+  <div class="notice">
+    <span lang="zh-Hans"><strong>剧透提醒：</strong>以下包含谜题答案和结局提示。</span>
+    <span lang="en"><strong>Spoiler notice:</strong> This guide reveals puzzle solutions and ending details.</span>
+  </div>
+  <nav class="toc" aria-label="攻略目录 / Guide contents">
+    <a href="#controls">操作 / Controls</a>
+    <a href="#bedroom">房间 / Bedroom</a>
+    <a href="#street">街道 / Street</a>
+    <a href="#market">菜行 / Market</a>
+    <a href="#school">学校 / School</a>
+    <a href="#finale">结局 / Finale</a>
+  </nav>
+
+  <section class="chapter" id="controls" aria-labelledby="controls-title">
+    <div class="chapter-head">
+      <div><p class="eyebrow">Before you begin / 开始之前</p><h2 id="controls-title">怎么操作<span>How to play</span></h2></div>
+      <span class="chapter-number" aria-hidden="true">00</span>
+    </div>
+    <div class="copy-pair">
+      <p lang="zh-Hans">点击或触摸人物、物品，让主角走过去并互动；靠近目标后也可以按 <kbd>E</kbd>。画面上的提示会显示附近可互动的对象。</p>
+      <p lang="en">Click or tap a person or object to walk over and interact. You can also press <kbd>E</kbd> when nearby; an on-screen prompt identifies the nearest target.</p>
+    </div>
+    <div class="controls">
+      <div class="control"><kbd>←</kbd> <kbd>→</kbd> / <kbd>A</kbd> <kbd>D</kbd><p lang="zh-Hans">左右行走，也可以点击地面。</p><p lang="en">Walk left or right, or click the floor.</p></div>
+      <div class="control"><kbd>E</kbd> <kbd>Enter</kbd> <kbd>Space</kbd><p lang="zh-Hans">互动或推进对话。文字未显示完时，先按一次显示全文，再按一次继续。</p><p lang="en">Interact or advance dialogue. The first press can reveal a line; press again to continue.</p></div>
+      <div class="control"><kbd>N</kbd><p lang="zh-Hans">打开或关闭笔记；用左右方向键翻页。</p><p lang="en">Open or close the notebook; use the arrow keys to turn pages.</p></div>
+      <div class="control"><kbd>L</kbd><p lang="zh-Hans">在中文与英文之间切换。</p><p lang="en">Switch between Chinese and English.</p></div>
+      <div class="control"><kbd>M</kbd> <kbd>S</kbd><p lang="zh-Hans">分别开关音乐和音效；屏幕按钮也可以使用。</p><p lang="en">Toggle music and sound effects independently, or use the on-screen buttons.</p></div>
+      <div class="control"><kbd>R</kbd><p lang="zh-Hans">在标题或结局画面重新开始。游戏会自动保存进度。</p><p lang="en">Start over from the title or ending screen. Progress is saved automatically.</p></div>
+    </div>
+    <div class="aside copy-pair">
+      <p lang="zh-Hans">同一浏览器保留有进度时，标题画面的默认操作会继续上次游戏。选择“重新开始”按钮或按 R 可从头开始，并覆盖旧进度。右下角的暗色书本图标可以打开本攻略。</p>
+      <p lang="en">With saved progress in the same browser, the title screen's default action continues your game. Choose New game or press R to start fresh and replace the old progress. The dark book icon in the lower-right opens this guide.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="bedroom" aria-labelledby="bedroom-title">
+    <div class="chapter-head">
+      <div><p class="eyebrow">Chapter one / 第一站</p><h2 id="bedroom-title">陌生的房间<span>The unfamiliar room</span></h2></div>
+      <span class="chapter-number" aria-hidden="true">01</span>
+    </div>
+    <div class="copy-pair">
+      <p lang="zh-Hans">开场会自动经历约十一秒的黑暗与模糊视野，这是主角逐渐醒来的过程。随后先弄清楚现在是什么时候，再找到钥匙。下图数字对应需要寻找的物件。</p>
+      <p lang="en">The opening automatically passes through about eleven seconds of darkness and blurred glimpses as the protagonist wakes. Then discover when you are and find the key. The numbered markers show the objects to look for.</p>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame">
+        <img src="assets/walkthrough/bedroom.jpg" width="960" height="540" loading="lazy" alt="亮灯的卧室，标出开关、海报、电视、挂历、缝纫机和门。 The lit bedroom, with the switch, poster, TV, calendar, sewing machine and door marked.">
+        <span class="pin" style="--x:68.8%;--y:19%" aria-hidden="true">1</span>
+        <span class="pin" style="--x:28.6%;--y:25%" aria-hidden="true">2</span>
+        <span class="pin" style="--x:78%;--y:35%" aria-hidden="true">3</span>
+        <span class="pin" style="--x:92.5%;--y:24%" aria-hidden="true">4</span>
+        <span class="pin" style="--x:93%;--y:53%" aria-hidden="true">5</span>
+        <span class="pin" style="--x:9%;--y:34%" aria-hidden="true">6</span>
+      </div>
+      <figcaption>
+        <span class="caption-title">房间里的线索 / BEDROOM WAYPOINTS</span>
+        <ol class="legend">
+          <li><b>1</b><span>拉线开关 <span lang="en">Light pull-cord</span></span></li>
+          <li><b>2</b><span>亚运会海报 <span lang="en">Asian Games poster</span></span></li>
+          <li><b>3</b><span>电视机 <span lang="en">Television</span></span></li>
+          <li><b>4</b><span>挂历 <span lang="en">Calendar</span></span></li>
+          <li><b>5</b><span>缝纫机抽屉 <span lang="en">Sewing-machine drawer</span></span></li>
+          <li><b>6</b><span>门 <span lang="en">Door</span></span></li>
+        </ol>
+      </figcaption>
+    </figure>
+    <div class="directions">
+      <div class="direction"><span class="ordinal">01</span><div class="copy-pair">
+        <p lang="zh-Hans">拉一下<strong>开关 ①</strong>，打开灯。灯亮时才能看清挂历和缝纫机抽屉；如果误关，再拉一次。</p>
+        <p lang="en">Pull <strong>the cord ①</strong> to turn on the light. The calendar and sewing-machine drawer are too dark to examine otherwise; pull it again if you switch it off.</p>
+      </div></div>
+      <div class="direction"><span class="ordinal">02</span><div class="copy-pair">
+        <p lang="zh-Hans">查看<strong>海报 ②</strong>，然后反复操作<strong>电视 ③</strong>，直到看过新闻联播、正大综艺和雪山飞狐三个台。每次记得推进完整段对话。</p>
+        <p lang="en">Examine <strong>the poster ②</strong>. Then use <strong>the TV ③</strong> repeatedly until you have seen all three channels: the news, Zhengda Variety Show and Flying Fox of Snowy Mountain. Finish the dialogue each time.</p>
+      </div></div>
+      <div class="direction"><span class="ordinal">03</span><div class="copy-pair">
+        <p lang="zh-Hans">开着灯查看<strong>挂历 ④</strong>。海报、三个电视频道和挂历的线索齐全后，继续对话，等日期卡片出现；稍等片刻，再按 E、回车或空格，或者点击关闭。</p>
+        <p lang="en">With the light on, read <strong>the calendar ④</strong>. Once the poster, all three TV channels and the calendar have been examined, advance the realization. Wait briefly for the date card, then press E, Enter or Space, or click to close it.</p>
+      </div></div>
+      <div class="direction"><span class="ordinal">04</span><div class="copy-pair">
+        <p lang="zh-Hans">打开<strong>缝纫机抽屉 ⑤</strong>取得钥匙，然后用<strong>门 ⑥</strong>出去。钥匙和日期线索的取得顺序不限，但两者都需要才能出门。</p>
+        <p lang="en">Open <strong>the sewing-machine drawer ⑤</strong> for the key, then use <strong>the door ⑥</strong>. You can find the key and date clues in either order, but both are needed to leave.</p>
+      </div></div>
+    </div>
+    <div class="aside">
+      <p class="eyebrow">Optional discoveries / 可选探索</p>
+      <div class="copy-pair">
+        <p lang="zh-Hans">查看墙上的外套和口袋，寻找手机；再查看床底的中华学习机。这些线索丰富故事，但不是开门条件。</p>
+        <p lang="en">Search the coat and pockets for a phone, then examine the Zhonghua Learning Computer beneath the bed. These discoveries add context but are not required to open the door.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="street" aria-labelledby="street-title">
+    <div class="chapter-head">
+      <div><p class="eyebrow">Chapter two / 第二站</p><h2 id="street-title">大西路<span>Daxi Road</span></h2></div>
+      <span class="chapter-number" aria-hidden="true">02</span>
+    </div>
+    <div class="copy-pair">
+      <p lang="zh-Hans">街道连接着房间、菜行和学校。接下来四条支线中<strong>任意完成三条</strong>，就能推进最后的相遇；没有哪一条是必选的。</p>
+      <p lang="en">The street connects the room, market and school. Complete <strong>any three of the four</strong> side quests to reach the final meeting; no single quest is mandatory.</p>
+    </div>
+    <div class="route" aria-label="房间连接大西路，大西路连接菜行和学校。 The room connects to Daxi Road, which connects to the market and school.">
+      房间 / Room &nbsp; ↔ &nbsp; 大西路 / Daxi Road &nbsp; ↔ &nbsp; 大西菜行 / Market<br>
+      大西路 / Daxi Road &nbsp; ↕ &nbsp; 大西四小学操场 / School playground
+    </div>
+    <figure class="shot">
+      <div class="shot-frame">
+        <img src="assets/walkthrough/street.jpg" width="960" height="540" loading="lazy" alt="大西路上的邮亭、地图、卖报人和学校大门。 Postal booth, map, newspaper seller and school gate on Daxi Road.">
+        <span class="pin" style="--x:27.5%;--y:51%" aria-hidden="true">1</span>
+        <span class="pin" style="--x:42%;--y:40%" aria-hidden="true">2</span>
+        <span class="pin" style="--x:55%;--y:51%" aria-hidden="true">3</span>
+        <span class="pin" style="--x:68%;--y:35%" aria-hidden="true">4</span>
+        <span class="pin" style="--x:89%;--y:51%" aria-hidden="true">5</span>
+      </div>
+      <figcaption>
+        <span class="caption-title">街上的人物与方向 / STREET WAYPOINTS</span>
+        <ol class="legend">
+          <li><b>1</b><span>邮亭阿姨 <span lang="en">Postal clerk</span></span></li>
+          <li><b>2</b><span>旧街道图 <span lang="en">Street map</span></span></li>
+          <li><b>3</b><span>卖报大爷 <span lang="en">Newspaper seller</span></span></li>
+          <li><b>4</b><span>学校大门 <span lang="en">School gate</span></span></li>
+          <li><b>5</b><span>前往菜行 <span lang="en">Way to the market</span></span></li>
+        </ol>
+      </figcaption>
+    </figure>
+    <h3 class="quest-title">支线 · 一封寄不到的信 / A letter with nowhere to go</h3>
+    <div class="copy-pair">
+      <p lang="zh-Hans">先和<strong>邮亭阿姨 ①</strong>说话，再查看旁边的<strong>旧街道图 ②</strong>，最后回去找她。把对话看完，这条支线才算完成。</p>
+      <p lang="en">Talk to <strong>the postal clerk ①</strong>, examine <strong>the nearby map ②</strong>, then return to her. Finish the conversation to complete the quest.</p>
+    </div>
+    <h3 class="quest-title">支线 · 借一通电话 / Borrow a telephone</h3>
+    <div class="copy-pair">
+      <p lang="zh-Hans">问<strong>卖报大爷 ③</strong>，他会指出拿大哥大的商人在哪里。商人每次游戏只出现在<strong>街道或菜行其中一处</strong>；找他借电话，听完拨打手机和家里号码的对话即可。不需要输入真实号码。</p>
+      <p lang="en">Ask <strong>the newspaper seller ③</strong> where to find the businessman with the brick phone. He appears in <strong>either the street or the market</strong>, chosen once per playthrough. Borrow the phone and finish both calls in the dialogue; you never enter real numbers.</p>
+    </div>
+  </section>
+
+  <section class="chapter" id="market" aria-labelledby="market-title">
+    <div class="chapter-head">
+      <div><p class="eyebrow">Chapter three / 第三站</p><h2 id="market-title">大西菜行<span>Daxi Market</span></h2></div>
+      <span class="chapter-number" aria-hidden="true">03</span>
+    </div>
+    <div class="copy-pair">
+      <p lang="zh-Hans">从大西路向右走到尽头，或点击通往菜行的路。菜行左边的出口可以回到街上。</p>
+      <p lang="en">From Daxi Road, walk to the right edge or click the way to the market. The exit on the market's left leads back to the street.</p>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame">
+        <img src="assets/walkthrough/market.jpg" width="960" height="540" loading="lazy" alt="菜行里提网兜的阿姨、豆腐摊主，以及本次游戏中拿大哥大的商人。 The market regular, tofu seller and, in this playthrough, the businessman with a brick phone.">
+        <span class="pin" style="--x:31%;--y:53%" aria-hidden="true">1</span>
+        <span class="pin" style="--x:50.5%;--y:49%" aria-hidden="true">2</span>
+        <span class="pin" style="--x:86%;--y:52%" aria-hidden="true">3</span>
+      </div>
+      <figcaption>
+        <span class="caption-title">菜行里的人 / MARKET WAYPOINTS</span>
+        <ol class="legend">
+          <li><b>1</b><span>提网兜的阿姨 <span lang="en">Woman with a mesh bag</span></span></li>
+          <li><b>2</b><span>卖豆腐的大叔 <span lang="en">Tofu seller</span></span></li>
+          <li><b>3</b><span>大哥大商人（地点随机）<span lang="en">Businessman (location varies)</span></span></li>
+        </ol>
+      </figcaption>
+    </figure>
+    <h3 class="quest-title">支线 · 熟悉的人去了哪里 / Where are the people I know?</h3>
+    <div class="copy-pair">
+      <p lang="zh-Hans">先问<strong>提网兜的阿姨 ①</strong>，再找<strong>卖豆腐的大叔 ②</strong>，最后回去和阿姨说话。完成最后一段对话后，笔记会记录这条支线。</p>
+      <p lang="en">Talk to <strong>the woman with the mesh bag ①</strong>, ask <strong>the tofu seller ②</strong>, then return to her. The notebook records the quest after the final conversation.</p>
+    </div>
+    <div class="aside">
+      <div class="copy-pair">
+        <p lang="zh-Hans">截图中大哥大商人出现在菜行右侧 ③；你的游戏里他也可能在大西路。卖报大爷会告诉你。</p>
+        <p lang="en">The screenshot shows the phone owner at the market's right ③. In your game he may be on Daxi Road instead; the newspaper seller will point him out.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="school" aria-labelledby="school-title">
+    <div class="chapter-head">
+      <div><p class="eyebrow">Chapter four / 第四站</p><h2 id="school-title">大西四小学<span>Daxi Fourth School</span></h2></div>
+      <span class="chapter-number" aria-hidden="true">04</span>
+    </div>
+    <div class="copy-pair">
+      <p lang="zh-Hans">回到大西路，点击学校大门或靠近后按 <kbd>E</kbd>，进入操场。操场左边的校门通回街道。</p>
+      <p lang="en">Return to Daxi Road and click the school gate, or approach and press <kbd>E</kbd>, to enter the playground. Its left-hand gate leads back to the street.</p>
+    </div>
+    <figure class="shot">
+      <div class="shot-frame">
+        <img src="assets/walkthrough/school.jpg" width="960" height="540" loading="lazy" alt="学校操场上，值班师傅站在长椅旁，女孩在右侧等候。 The caretaker and bench in the school playground, with the girl waiting on the right.">
+        <span class="pin" style="--x:19%;--y:51%" aria-hidden="true">1</span>
+        <span class="pin" style="--x:36%;--y:71%" aria-hidden="true">2</span>
+        <span class="pin" style="--x:80%;--y:51%" aria-hidden="true">3</span>
+        <span class="pin" style="--x:6%;--y:40%" aria-hidden="true">4</span>
+      </div>
+      <figcaption>
+        <span class="caption-title">操场上的人和物 / PLAYGROUND WAYPOINTS</span>
+        <ol class="legend">
+          <li><b>1</b><span>值班师傅 <span lang="en">Caretaker</span></span></li>
+          <li><b>2</b><span>长椅上的登记簿 <span lang="en">Register on the bench</span></span></li>
+          <li><b>3</b><span>操场那头的她 <span lang="en">The girl across the playground</span></span></li>
+          <li><b>4</b><span>回到街道 <span lang="en">Return to the street</span></span></li>
+        </ol>
+      </figcaption>
+    </figure>
+    <h3 class="quest-title">支线 · 登记簿里没有我 / Missing from the register</h3>
+    <div class="copy-pair">
+      <p lang="zh-Hans">与<strong>值班师傅 ①</strong>交谈，再查看<strong>长椅上的登记簿 ②</strong>。如果先看了登记簿，再去和师傅说话也可以完成。</p>
+      <p lang="en">Talk to <strong>the caretaker ①</strong>, then examine <strong>the register on the bench ②</strong>. If you read the register first, speak to the caretaker afterward instead.</p>
+    </div>
+    <div class="notebook-layout">
+      <figure class="shot">
+        <img src="assets/walkthrough/notebook.jpg" width="960" height="540" loading="lazy" alt="笔记显示支线 3/3，下一步是回到操场。 The notebook shows three of three required side quests complete and points back to the playground.">
+        <figcaption><span class="caption-title">笔记中的支线进度 / QUEST PROGRESS IN THE NOTEBOOK</span></figcaption>
+      </figure>
+      <div class="notebook-copy">
+        <p class="eyebrow">Check your progress / 查看进度</p>
+        <p lang="zh-Hans">按 <kbd>N</kbd> 查看已完成的支线和未完成的提示。图中完成了寄信、寻找熟人和登记簿三条；大哥大支线仍可未完成。</p>
+        <p lang="en">Press <kbd>N</kbd> to see completed quests and hints for unfinished ones. Here the letter, familiar people and register quests are done; the phone quest is still open.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="finale" aria-labelledby="finale-title">
+    <div class="chapter-head">
+      <div><p class="eyebrow">The final meeting / 最后的相遇</p><h2 id="finale-title">走向她<span>Walk toward her</span></h2></div>
+      <span class="chapter-number" aria-hidden="true">05</span>
+    </div>
+    <div class="directions">
+      <div class="direction"><span class="ordinal">01</span><div class="copy-pair">
+        <p lang="zh-Hans">完成任意三条支线后，把主角意识到自己身处过去、独自一人的那段内心独白看完。这时他才有勇气开口。</p>
+        <p lang="en">After any three quests, finish the reflection in which the protagonist realizes he is alone in the past. Only then does he find the courage to speak.</p>
+      </div></div>
+      <div class="direction"><span class="ordinal">02</span><div class="copy-pair">
+        <p lang="zh-Hans">回到学校操场，主动与<strong>操场那头的她 ③</strong>互动。完成支线前也可以靠近她，但主角会因为害羞而退缩。</p>
+        <p lang="en">Return to the playground and deliberately interact with <strong>the girl across the playground ③</strong>. You may approach her earlier, but before the quests are complete he is too shy to speak.</p>
+      </div></div>
+      <div class="direction"><span class="ordinal">03</span><div class="copy-pair">
+        <p lang="zh-Hans">继续他们的对话。随后，画面会慢慢被白光淹没；请耐心等待文字和结局出现。</p>
+        <p lang="en">Advance the conversation. The world then slowly fades into white; let the final lines and ending unfold.</p>
+      </div></div>
+    </div>
+    <details>
+      <summary>如果没有触发结局 / If the finale does not begin</summary>
+      <div class="copy-pair">
+        <p lang="zh-Hans">打开笔记，确认完成了任意三条支线。把每段对话和独白推进到结束，再回操场与她互动。她不会在第三条支线完成时自动开始对话。</p>
+        <p lang="en">Check the notebook for three completed quests. Advance each conversation and the reflection to the end, then interact with her at the playground. The meeting does not start automatically after the third quest.</p>
+      </div>
+    </details>
+  </section>
+</main>
+<footer>
+  <p lang="zh-Hans">截图显示的是中文界面；游戏内按 L 可切换英文。大哥大商人的位置可能与你的游戏不同。</p>
+  <p lang="en">Screenshots show the Chinese interface; press L in the game for English. The phone owner's location may differ in your playthrough.</p>
+  <p><a href="index.html">← 返回游戏 / Back to game</a> &nbsp; · &nbsp; SONG LABS / 一九九一</p>
+</footer>
+</body>
+</html>
