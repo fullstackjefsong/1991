@@ -1,4 +1,4 @@
-// 拾遗: lines from the poem collection 纷飞的岁月中, gathered as the player finds them.
+// 拾遗: lines of verse, gathered as the player finds them.
 // Entries with `time` are the 五个一瞬间 moments and appear on a timestamp card.
 (function () {
   const L = G.L;

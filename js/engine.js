@@ -318,7 +318,7 @@
     const verses = G.verses ? (G.state.verses || []).filter(id => G.verses[id]) : [];
     if (verses.length) {
       while (rows.length % pageSize) rows.push({ text: '', color: '#3a2a1c' });
-      rows.push({ text: G.t(G.L(`—— 拾遗 · 纷飞的岁月中  ${verses.length} / ${Object.keys(G.verses).length} ——`, `— Gathered verses  ${verses.length} / ${Object.keys(G.verses).length} —`)), color: '#7a4a2a' });
+      rows.push({ text: G.t(G.L(`—— 拾遗  ${verses.length} / ${Object.keys(G.verses).length} ——`, `— Gathered verses  ${verses.length} / ${Object.keys(G.verses).length} —`)), color: '#7a4a2a' });
       for (const id of verses) {
         for (const [i, ln] of wrap(G.t(G.verseText(id)), w - 100).entries()) rows.push({ text: (i ? '     ' : '  ') + ln, color: '#4e3f5c' });
       }
@@ -357,7 +357,6 @@
     const fl = 0.85 + Math.sin(G.time * 1.3) * 0.1;
     c.globalAlpha = fl; A.text(c, '#e9d6ae', '一九九一', W / 2, 230, 72, 'center'); c.globalAlpha = 1;
     A.text(c, '#a8916a', '1991', W / 2, 280, 26, 'center');
-    A.text(c, '#6f5f45', '纷飞的岁月中', W / 2, 318, 16, 'center');
     A.text(c, '#c9b48a', G.t(resumeAvailable
       ? G.L('点击或按回车继续', 'Click or press Enter to continue')
       : G.L('点击或按回车开始', 'Click or press Enter to begin')), W / 2, 370, 20, 'center');

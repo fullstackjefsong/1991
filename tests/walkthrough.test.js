@@ -19,3 +19,10 @@ test('the title links to a guide with working local navigation and screenshots',
     else assert.ok(fs.existsSync(path.resolve(root, ref)), `Missing local asset: ${ref}`);
   }
 });
+
+test('the poems are shown without poet or collection credit', () => {
+  for (const file of ['walkthrough.html', 'index.html', 'js/engine.js', 'js/verses.js']) {
+    const text = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.ok(!text.includes('纷飞的岁月中'), `Collection title shown in ${file}`);
+  }
+});
