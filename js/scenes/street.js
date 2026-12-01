@@ -204,11 +204,6 @@
       R(c, '#e3dbc2', 202, 221, 110, 15); T(c, '#a8352a', '国内长途 · 国际长途', 257, 233, 10, 'center');
       R(c, '#1d1d1b', 293, 302, 18, 10); A.circ(c, '#3a3a36', 302, 307, 4); line(c, '#1d1d1b', 3, [291, 300, 313, 300]);
       R(c, '#9d977d', 200, 329, 112, 13);
-      R(c, '#436d4b', 307, 337, 32, 69); R(c, '#182f27', 312, 346, 21, 5);
-      R(c, '#e1d8bb', 310, 356, 26, 9); T(c, '#3c5a44', '人民邮政', 323, 363, 6, 'center');
-      // canvas mail sack
-      poly(c, '#5d7356', [190, 440, 214, 440, 216, 408, 206, 398, 194, 404]);
-      T(c, '#d9d2b4', '邮', 203, 428, 10, 'center');
       // district map behind glass, set into a wall, corrected with pasted paper
       R(c, '#8d8473', 341, 166, 122, 231);
       for (let y = 176; y < 397; y += 12) line(c, '#7e7666', 1, [341, y, 463, y]);
@@ -237,7 +232,14 @@
       c.save(); c.globalAlpha = 0.75 + 0.2 * Math.sin(g.time * 3);
       T(c, '#e9a3a8', '红 星 舞 厅', 848, 176, 16, 'center'); c.restore();
       T(c, '#d2c3a6', '大西菜行 →', 842, 284, 23, 'center');
+      // postbox mounted on the wall and canvas mail sack, both marked 中国人民邮政
+      R(c, '#436d4b', 402, 300, 34, 64); R(c, '#182f27', 407, 305, 24, 4);
+      R(c, '#e1d8bb', 412, 313, 14, 48);
+      Array.from('中国人民邮政').forEach((ch, i) => T(c, '#3c5a44', ch, 419, 321 + i * 7.6, 8, 'center'));
       A.snowGround(c);
+      poly(c, '#5d7356', [182, 442, 226, 442, 228, 404, 214, 390, 186, 397]);
+      T(c, '#d9d2b4', '中国人民', 205, 418, 9, 'center');
+      T(c, '#d9d2b4', '邮政', 205, 431, 9, 'center');
       // Jiefang truck heaped with winter cabbage
       R(c, '#4e6a4f', 744, 352, 106, 34); R(c, '#3f5841', 744, 384, 106, 6);
       for (let r = 0; r < 3; r++) for (let k = 0; k < 8 - r * 2; k++) {
