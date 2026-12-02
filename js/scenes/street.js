@@ -1,6 +1,7 @@
 (function () {
   const { rect: R, poly, line, text: T } = A;
   const L = G.L, Q = G.world;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let idle = 0, steam = 0, amb = null;
   const say = (text, sec = 7) => { amb = { text, t: sec, total: sec }; };
   // Lived-in moments that drift past while the player lingers on the street.
@@ -158,11 +159,11 @@
         use(g) {
           if (g.flag('danceSeen')) return g.say([L('楼上的彩灯还在转。慢四的旋律从窗缝里漏下来，我没有再上去。', 'The colored lights still turn upstairs. A slow foxtrot leaks through the window. I do not go up again.')]);
           g.say([
-            L('菜行楼上是一间舞厅。窗户里转着彩灯，隐约传来慢四的音乐。', 'Above the market is a dance hall. Colored lights turn behind its windows; a slow foxtrot drifts down.'),
-            L('我顺着窄楼梯走上去，掀开厚厚的棉门帘。', 'I climb the narrow stairs and push aside the heavy padded curtain.'),
+            L('菜行楼上的窗户透着暗红的光。慢四的拍子隔着玻璃，一下，一下。', 'Dim red light seeps from the windows above the market. Through the glass, the slow ballroom beat arrives one pulse at a time.'),
+            L('窄楼梯尽头贴着“凭票入场”。我买了一张薄薄的纸票，掀开厚棉门帘。', 'At the top of the narrow stairs: "Admission by ticket." I buy a flimsy paper ticket and lift the heavy padded curtain.'),
           ], () => {
             g.player.target = null; g.player.action = null; g.keys = {};
-            g.cinematic = { stage: 'dance', time: 0, speaking: false };
+            g.cinematic = { stage: 'dance', time: 0, speaking: false, beat: 'edge' };
           });
         },
       },
@@ -268,36 +269,101 @@
       if (shot.time < 1.5 || shot.speaking) return;
       shot.speaking = true;
       g.say([
-        L('灯光一圈一圈扫过舞池。一对对舞伴慢慢地转，没有人注意到我。', 'Light sweeps the floor in circles. Couples turn slowly. Nobody notices me.'),
-        L('我在墙边的椅子上坐下。心里想着一个人，却连邀请谁跳一支舞的勇气都没有。', 'I sit on a chair by the wall. Someone is in my thoughts, yet I lack the courage to ask anyone to dance.'),
-        L('舞池那一头，也有一个人默默地坐着，像我一样。', 'Across the floor, someone else sits silently, just like me.'),
-        L('我站起来，他也站起来。', 'I stand. So does he.'),
-        L('……是一整面墙的镜子。', '...It is a mirrored wall.'),
+        L('双卡录音机的转轮亮着。呢子大衣搭在椅背上，暖气片旁搁着茶杯。有人踩错一步，两个人低声笑了。', 'The reels of a twin-cassette player turn in the light. Wool coats hang over chair backs; tea cups stand by the radiator. Someone misses a step, and two people laugh softly.'),
+        L('男人欠一欠身，伸出手。女人把手交过去。他们都知道下一步该怎么做。', 'A man bows a little and offers his hand. A woman places hers in it. Everyone knows what happens next.'),
+        L('我却把那张纸票攥出了汗。像个趁大人不注意，偷偷掀开门帘的小孩。', 'The paper ticket is damp in my fist. I feel like a child lifting the curtain while the grown-ups are not looking.'),
+        L('可我明明已经是大人了。没有人拦我，也没有人看我。我还是觉得，随时会有人问：你怎么进来的？', 'But I am a grown man. Nobody stops me. Nobody even looks. Still I expect someone to ask: how did you get in here?'),
+        L('我在墙边坐下。这里的一切都熟悉，却没有一样属于我。想邀请一个人，竟连该向谁伸手都不知道。', 'I sit against the wall. Everything is familiar, but none of it belongs to me. I want to ask someone to dance and cannot even think whom to reach for.'),
+        () => { shot.beat = 'noticed'; },
+        L('隔着缓缓转动的人群，那一头也坐着一个男人。同样的衣服，同样缩着的肩。他也像在等谁发现自己走错了地方。', 'Through the slowly turning couples, a man sits on the far side. The same clothes, the same hunched shoulders. He too seems to be waiting for someone to notice he is in the wrong place.'),
+        () => { shot.beat = 'standing'; },
+        L('我想走过去。刚站起来，他也站了起来。连手里那张揉皱的纸票，都在同一个位置。', 'I want to go to him. As I stand, so does he. Even the crumpled ticket is in exactly the same place in his hand.'),
+        () => { shot.beat = 'mirror'; },
+        L('一束暗红的光掠过去，照出玻璃上的接缝。……原来是镜子。', 'A dim red light passes over a seam in the glass. ...A mirror.'),
+        L('别人都在拍子里。只有我，像是晚来了许多年，又早到了许多年。', 'Everyone else is keeping time. Only I seem to have arrived years too late, and years too early.'),
       ], () => { g.cinematic = null; g.set('danceSeen'); g.moment(g, 'dance'); });
     },
     over(c, g) {
       const shot = g.cinematic;
       if (!shot || shot.stage !== 'dance') return;
       c.save(); c.globalAlpha = Math.min(1, shot.time / 1.2);
-      R(c, '#140f18', 0, 0, 960, 540);
-      R(c, '#2a2026', 0, 410, 960, 130);
-      // mirrored wall on the right
-      R(c, '#4a3c30', 640, 60, 300, 360); R(c, '#1d1a26', 652, 72, 276, 336);
-      for (let k = 0; k < 14; k++) {
-        const a = g.time * 0.7 + k * 0.45;
-        c.save(); c.globalAlpha = 0.18;
-        A.circ(c, ['#d07080', '#7090d0', '#d0c070', '#80d090'][k % 4], 480 + Math.cos(a) * 420, 230 + Math.sin(a * 1.3) * 160, 26);
+      const time = reducedMotion.matches ? 0 : shot.time;
+      R(c, '#282326', 0, 0, 960, 540);
+      R(c, '#665d50', 24, 58, 912, 252);
+      R(c, '#384b46', 24, 248, 912, 100);
+      R(c, '#252d29', 24, 343, 912, 8);
+      poly(c, '#51443a', [24, 351, 936, 351, 960, 540, 0, 540]);
+      for (let k = 0; k < 10; k++) line(c, '#615043', 1, [k * 110 - 70, 540, 100 + k * 78, 351]);
+      for (const y of [373, 407, 456, 520]) line(c, '#3e362e', 1, [0, y, 960, y]);
+      R(c, '#812f2e', 36, 76, 80, 264);
+      for (let k = 0; k < 6; k++) line(c, '#542c2b', 5, [42 + k * 13, 80, 45 + k * 12, 340]);
+      R(c, '#c5b794', 43, 101, 66, 29); T(c, '#503e32', '凭票入场', 76, 121, 13, 'center');
+      R(c, '#b8aa87', 154, 87, 132, 47); T(c, '#743a30', '红 星 舞 厅', 220, 118, 22, 'center');
+      line(c, '#242722', 2, [100, 58, 380, 83, 660, 58, 915, 76]);
+      for (let k = 0; k < 9; k++) {
+        const x = 120 + k * 96, y = 67 + Math.sin(k * 0.8) * 12;
+        R(c, '#36332b', x - 3, y - 5, 6, 8);
+        A.ell(c, ['#a45748', '#a88d4c', '#58796b'][k % 3], x, y + 6, 5, 8);
+      }
+      R(c, '#53452f', 316, 243, 145, 12);
+      for (const x of [324, 448]) R(c, '#3c352b', x, 255, 7, 85);
+      R(c, '#242725', 336, 205, 103, 38);
+      for (let k = 0; k < 2; k++) {
+        R(c, '#494c43', 344 + k * 44, 217, 37, 19);
+        for (const x of [353, 371]) A.circ(c, '#948a68', x + k * 44, 227, 4);
+      }
+      R(c, '#9d4f38', 345, 210, 26, 3);
+      for (const x of [294, 474]) {
+        R(c, '#292b28', x, 202, 32, 90);
+        for (const y of [223, 263]) A.circ(c, '#171b19', x + 16, y, 12);
+      }
+      line(c, '#605b4b', 5, [488, 306, 622, 306]);
+      for (let k = 0; k < 13; k++) R(c, '#88816c', 493 + k * 9, 280, 5, 57);
+      R(c, '#544532', 532, 275, 62, 5);
+      for (const x of [546, 574]) {
+        R(c, '#c8c0a3', x, 261, 13, 14); line(c, '#839082', 2, [x, 262, x + 13, 262]);
+        c.strokeStyle = '#c8c0a3'; c.lineWidth = 2; c.strokeRect(x + 12, 264, 5, 7);
+      }
+      R(c, '#423a30', 652, 88, 272, 334); R(c, '#292c2c', 660, 96, 256, 318);
+      if (shot.beat === 'mirror') {
+        line(c, '#75756a', 1, [790, 97, 790, 412]);
+        poly(c, 'rgba(190,186,159,0.07)', [662, 99, 686, 99, 916, 356, 916, 395]);
+      }
+      for (const x of [122, 184, 770]) {
+        R(c, '#59432e', x, 331, 42, 53); R(c, '#72533a', x - 2, 382, 47, 7);
+        for (const dx of [3, 35]) line(c, '#4a392a', 5, [x + dx, 389, x + dx, 436]);
+      }
+      poly(c, '#423e37', [184, 337, 217, 335, 225, 399, 177, 402]);
+      line(c, '#7b6d59', 6, [189, 338, 199, 361, 212, 337]);
+      // The seated silhouette and its reflection share the same pose and standing cue.
+      const figure = (x, facing) => {
+        c.save(); c.translate(x, 442); c.scale(facing * 0.68, 0.68);
+        if (shot.beat === 'standing' || shot.beat === 'mirror') A.player(c, 0, 0, 1, 0, false);
+        else {
+          line(c, '#3a5b80', 17, [0, -76, 35, -72, 34, -9]);
+          poly(c, '#e9e6dc', [27, -13, 54, -13, 57, -3, 27, -3]);
+          c.save(); c.beginPath(); c.rect(-40, -180, 85, 104); c.clip();
+          c.translate(0, -10); c.scale(1, 0.75);
+          A.player(c, 0, 0, 1, 0, false); c.restore();
+        }
+        R(c, '#c3ae7e', 10, shot.beat === 'standing' || shot.beat === 'mirror' ? -99 : -80, 17, 7);
         c.restore();
+      };
+      if (shot.beat !== 'edge') {
+        c.save(); c.globalAlpha *= shot.beat === 'mirror' ? 0.6 : 0.38;
+        figure(790, -1); c.restore();
       }
       for (let k = 0; k < 3; k++) {
-        const x = 300 + k * 110 + Math.sin(g.time * 0.8 + k) * 12;
-        A.npc(c, x - 12, 440, { coat: '#3b3340', scale: 0.7 });
-        A.npc(c, x + 12, 440, { coat: '#4a3a44', girl: true, facing: -1, scale: 0.66 });
+        const turn = Math.sin(time * 0.6 + k * 2), x = 325 + k * 115 + turn * 13, y = 410 + k % 2 * 24;
+        A.npc(c, x - 13, y, { coat: ['#55564d', '#474c52', '#675847'][k], scale: 0.63 });
+        A.npc(c, x + 16, y, { coat: ['#75535b', '#645968', '#5a6b63'][k], girl: true, facing: -1, scale: 0.6 });
+        line(c, '#b99678', 3, [x - 3, y - 74, x + 9, y - 86, x + 17, y - 75]);
       }
-      R(c, '#3a2e26', 120, 380, 60, 8); R(c, '#3a2e26', 124, 388, 6, 34); R(c, '#3a2e26', 170, 388, 6, 34);
-      A.player(c, 150, 440, 1, 0, false);
-      c.save(); c.globalAlpha *= 0.55; A.player(c, 790, 440, -1, 0, false); c.restore();
-      R(c, 'rgba(160,170,190,0.08)', 652, 72, 276, 336);
+      figure(143, 1);
+      c.save(); c.globalAlpha *= 0.09;
+      A.ell(c, '#ad4c44', 440 + Math.sin(time * 0.18) * 240, 280, 240, 170);
+      c.restore();
+      R(c, 'rgba(171,160,133,0.05)', 120, 150, 800, 170);
       c.restore();
     },
   };

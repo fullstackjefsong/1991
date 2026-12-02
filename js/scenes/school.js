@@ -273,7 +273,7 @@
         R(c, `rgba(255,245,204,${a})`, 735, 222, 42, 170);
       }
       A.npc(c, 771, 454, { coat: '#987d83', scarf: '#dfcba9', girl: true, facing: -1, scale: 0.91 });
-      if (!g.cinematic) A.routeLabels(c, g, L('大西路', 'Daxi Road'), L('操场深处', 'Across the playground'));
+      if (!g.cinematic) A.routeLabels(c, g, L('大西路', 'Daxi Road'), null);
     },
     front(c, g) {
       const shot = g.cinematic;

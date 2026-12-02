@@ -155,6 +155,38 @@ test('verses are gathered once each, and moments resolve to notebook entries', (
   for (const id of run.g.state.verses) assert.ok(run.g.verseText(id).zh.length > 4);
 });
 
+test('dance hall reveals the stranger in sequence, then keeps its optional verse once', () => {
+  const run = game();
+  run.use('street', 'dance');
+  const shot = run.g.cinematic;
+  assert.equal(shot.stage, 'dance');
+  assert.equal(shot.beat, 'edge');
+  run.g.scenes.street.update(run.g, 1);
+  assert.equal(run.queue.length, 0, 'allow a quiet look before the dialogue');
+  run.g.scenes.street.update(run.g, 0.6);
+  run.g.scenes.street.update(run.g, 1);
+  assert.equal(run.queue.length, 1, 'do not enqueue the encounter again while speaking');
+  const encounter = run.queue.shift();
+  const beats = [];
+  for (const line of encounter.lines) {
+    if (typeof line === 'function') { line(run.g); beats.push(shot.beat); }
+    else {
+      assert.ok(line.zh && line.en);
+      assert.equal(run.g.flag('danceSeen'), false);
+      assert.ok(!(run.g.state.verses || []).includes('dance'), 'poem follows the recognition');
+    }
+  }
+  assert.deepEqual(beats, ['noticed', 'standing', 'mirror']);
+  encounter.done();
+  assert.equal(run.g.cinematic, null);
+  assert.equal(run.g.flag('danceSeen'), true);
+  assert.deepEqual([...run.g.state.verses], ['dance']);
+  assert.equal(run.g.world.count(run.g), 0, 'dance hall must not count toward courage');
+  run.use('street', 'dance');
+  assert.equal(run.g.cinematic, null);
+  assert.deepEqual([...run.g.state.verses], ['dance']);
+});
+
 test('quitting during the realization does not permanently lock the finale', () => {
   const run = game();
   run.finish('letter'); run.finish('neighbors');
