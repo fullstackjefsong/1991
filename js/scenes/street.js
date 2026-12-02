@@ -66,7 +66,7 @@
           g.say([
             L('邮电亭的玻璃上用红漆写着：国内长途 · 国际长途。窗里放着一部黑色的拨盘电话。', 'Red paint on the booth\'s glass: DOMESTIC LONG-DISTANCE · INTERNATIONAL LONG-DISTANCE. A black rotary phone sits inside.'),
             L('阿姨递来一张挂号单：“往哪儿打？区号、号码写清楚，得排一会儿。”', 'The clerk slides over a booking slip. "Where to? Write the area code and number clearly. There is a wait."'),
-            L('我握着笔，一个字也写不下去。我记得的每一个号码，都在三十年以后。', 'I hold the pen and write nothing. Every number I remember belongs to thirty years from now.'),
+            L('我握着笔，一个字也写不下去。我记得那些号码，却说不清它们是从哪一年开始属于我的。', 'I hold the pen and write nothing. I remember the numbers, but cannot say in what year they first became mine.'),
             ...(g.flag('quest_call') ? [L('大哥大里那句“空号”，好像还在耳朵里。', 'The brick phone\'s "not in service" still echoes in my ear.')] : []),
             L('长途能打到很远的地方。可再远，也只远到今天为止。', 'Long distance reaches very far. But only as far as today.'),
             L('连将来，也从这里打不出去。', 'Not even the future can be reached from here.'),
@@ -81,6 +81,8 @@
             g.set('letterStarted');
             return g.say([
               L('我借了纸笔，想给家里写信。阿姨递来一个牛皮纸信封，角上印着“中国人民邮政”。', 'I borrow paper and a pen to write home. The clerk hands me a kraft envelope printed in the corner: 中国人民邮政, Chinese People\'s Post.'),
+              L('左上角六个红方格。阿姨把笔往前推了推：“邮政编码先填上，一格一个数。”', 'Six red boxes at the upper left. She nudges the pen toward me. "The postal code first. One digit in each box."'),
+              L('我差一点就要问，为什么不能只留一个电话号码。话到嘴边，又咽了回去。', 'I almost ask why I cannot just leave a telephone number. The words reach my lips, then stop.'),
               L('写到收信地址时，手忽然停了。', 'At the address, my hand stops.'),
               L('阿姨：“这个小区？我没听说过。你看看旁边墙上的街区图，再回来，咱们一起找。”', 'Clerk: "That apartment complex? I have not heard of it. Check the district map on the wall beside us, then come back. We can look together."'),
             ]);
@@ -205,6 +207,10 @@
       R(c, '#e3dbc2', 202, 221, 110, 15); T(c, '#a8352a', '国内长途 · 国际长途', 257, 233, 10, 'center');
       R(c, '#1d1d1b', 293, 302, 18, 10); A.circ(c, '#3a3a36', 302, 307, 4); line(c, '#1d1d1b', 3, [291, 300, 313, 300]);
       R(c, '#9d977d', 200, 329, 112, 13);
+      R(c, '#d7c7a4', 207, 316, 44, 13);
+      c.save(); c.strokeStyle = '#9b493c'; c.lineWidth = 0.6;
+      for (let k = 0; k < 6; k++) c.strokeRect(210 + k * 5, 318, 4, 4);
+      c.restore();
       // district map behind glass, set into a wall, corrected with pasted paper
       R(c, '#8d8473', 341, 166, 122, 231);
       for (let y = 176; y < 397; y += 12) line(c, '#7e7666', 1, [341, y, 463, y]);

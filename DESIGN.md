@@ -28,7 +28,7 @@ The map is a stylized, compact neighborhood, not a surveyed reconstruction of ac
    - Opening: an automatic ~18-second waking sequence: an epigraph in darkness, a heavily blurred glimpse, darkness again with the stamped 2:01 AM verse, then a clearer view that slowly settles into focus. Walking and notebook access wait until it ends; audio/language controls stay available. Reduced-motion mode uses fixed focus steps. Interrupted introductions replay; completed saves skip the sequence.
    - Puzzle chain: pull light switch → can see sewing-machine drawer → key → door. The light toggles both ways; its warm glow gently dips and recovers. Reduced-motion mode keeps the light steady.
    - TV: repeatedly examine to tune 新闻联播 → 正大综艺 → 雪山飞狐 → repeat. Each has original abstract visuals and tuning static. All three must be seen for the "nothing contemporary" clue.
-   - Reveal: poster (Asian Games 1990, yellowing) + TV (1991 《雪山飞狐》) + calendar (December, lunar 辛未年) ⇒ December 1991. Finding the key and reading the clues opens the door onto the stairwell; returning to the room remains possible.
+   - Mandatory first quest: poster (Asian Games 1990, yellowing) + all three TV channels (including the 1991 《雪山飞狐》) + calendar (December, lunar 辛未年) suggest December 1991. The date card is explicitly a hypothesis. He cannot accept it, cannot remember his name, and leaves looking for evidence against it. Finish the post-card disbelief dialogue to record `quest_bedroom`. Finding the key and completing this deduction opens the door onto the stairwell; returning remains possible.
    - Isolation: search pockets and the hanging coat for the missing cellphone; examine the bed and drawers for more hints. The only computer is an unusable 中华学习机 beneath the bed, missing its power adapter. These are optional discoveries, not extra door locks.
    - Keepsakes (optional): a remote still in its factory film (the family still turns the dial), a glass candy jar holding orange peel and sunflower seeds, a bundle of rolled old calendars (a second look finds a pencilled note), the flask lid used as a cup, and a homemade cover on the well-used sewing machine.
    - Old saves retain their progress and revealed state; date-related notes update to December. The former one-station TV clue must be earned again by tuning all three stations.
@@ -38,21 +38,24 @@ The map is a stylized, compact neighborhood, not a surveyed reconstruction of ac
 5. **大西四小学 Daxi Fourth School playground** — reconstructed brick school, red scarves, caretaker, register on a bench, brass hand bell, horn loudspeakers on the flagpole (occasional march fragment until courage), chalk blackboard (讲卫生 爱劳动), basketball hoop, bare trees, and a waiting girl about the protagonist's age.
 
 ## Side quests and progression
-Complete **any three of four** quests, in any order. Bedroom clues and ambient observations do not count toward this threshold. N lists progress and follow-up hints. Quest completion is idempotent.
+There are **five available quests; three are required: the bedroom investigation plus any two of the four outdoor quests**. The bedroom is always first on a new playthrough. Outdoor quests can be completed in any order; none is individually mandatory. Ambient observations never substitute for a quest. N lists the mandatory bedroom, four outdoor leads, and a capped 0/3–3/3 journey progress line. Quest completion is idempotent.
 
-- **借一通电话:** a helpful businessman with a 大哥大 appears in exactly one location, randomized between street and market once per playthrough and saved. The newspaper seller points to him. The protagonist dials his own cellphone and home numbers; both are not in service. No real numbers are requested, shown, stored, or called.
+- **房间指向的冬天 (mandatory):** the room's date evidence suggests December 1991, but familiar sensory/procedural memories survive while his identity does not. This completes a deduction, not belief in time travel.
+- **借一通电话:** a helpful businessman with a 大哥大 appears in exactly one location, randomized between street and market once per playthrough and saved. The newspaper seller points to him. The protagonist attempts his remembered eleven-digit cellphone number, then his home number; neither connects. The owner questions the length: local Shenyang numbers still have six digits; some other cities use seven. He offers a dog-eared paper telephone book. No real numbers are requested, shown, stored, or called. The failure announcement is dramatized, not a reconstruction of a particular 1991 exchange.
 - **一封寄不到的信:** ask the postal clerk, inspect the glass-cased district map on the wall, return to her. The home address belongs to an apartment complex not yet built.
 - **熟悉的人去了哪里:** ask the market regular, question the tofu seller, return to the regular. Everyone is kind, but nobody recognizes the people from the protagonist's life.
 - **登记簿里没有我:** talk to the caretaker and inspect the playground register (either order). The remembered years have not happened; there is no entry belonging to him.
 
-After the third completed quest, a reflection makes isolation in 1991 emotionally certain and unlocks courage. If interrupted by quitting, the reflection resumes on re-entry. No specific quest, including the phone quest, is mandatory.
+After the bedroom plus the second outdoor quest, a reflection turns disbelief into acceptance of December 1991. Then autobiographical fragments reconnect and **his name returns before the meeting**. `identityRemembered` and courage are committed only when the reflection finishes. The failed routes home function as an emotional curriculum: each returns a piece of himself, preparing him to reach her rather than transporting him away. If interrupted by quitting, the reflection resumes on re-entry. Later optional phone/register conversations acknowledge his recovered identity rather than making him forget it again.
+
+Existing saves preserve completed quests, keys, phone placement and endings. A completed room deduction or a legitimate saved scene outside the bedroom backfills the new bedroom quest and its door deduction flag. Older courage/meeting/ending saves gain the recovered-identity note without replaying or locking the finale. Saves with the room and two outdoor quests but no courage receive the new reflection on re-entry. Quitting during the date card or its disbelief dialogue replays the unfinished deduction on bedroom entry, without requiring the evidence to be collected again.
 
 Cabbage sightings (stairwell, balconies, truck, market grandmother) are ambient: any three distinct ones add a notebook note that everyone is preparing for a longer winter. They never count toward courage.
 
 ## Playground finale
 The girl is visible from the first school visit. Early attempts to talk produce shy, hesitant observations; repeat attempts alone cannot bypass the quest threshold. Even after courage unlocks, the player must choose to approach her.
 
-The meeting begins with a pause and warm light spilling from a doorway behind her. The music resolves into a C-major voicing. The protagonist remembers his name:
+The meeting begins with a pause and warm light spilling from a doorway behind her. The music resolves into a C-major voicing. He already knows his name and can finally offer it. She says she also woke here not knowing why, yet felt he would come; a pause suggests a lost word returning to her. Their parallel journeys and her recovering identity are implied, not explained as time-travel exposition:
 
 > 我叫木于丁，你叫什么名字？
 >
@@ -71,6 +74,14 @@ The playground route bar labels only the actual exit back to Daxi Road; the far 
 December 1991 references: Panpan/亚运会 posters, 新闻联播, 正大综艺, the 1991 《雪山飞狐》, 中华学习机, 粮票 (abolished 1993), 4th-series RMB, 双卡录音机, 中国人民邮政 branding, bicycle registration plates, hand bells, horn loudspeakers, 牡丹 TV, 蝴蝶 sewing machine, 暖壶, 搪瓷缸, cast-iron radiators, 冬储大白菜, 二八自行车, 拉线开关, painted 墙围.
 The TV uses period-inspired programming, not a verified simultaneous Shenyang broadcast schedule. Program names and original abstract graphics only; no clips, scripts, or theme songs are reproduced.
 Avoid: smartphones, payment QR codes, VCD, 5th-series RMB, post-1991 songs/shows. An expensive analog 大哥大 is an intentional period exception, not a modern cellphone.
+
+### Research behind the memory update
+- **Telephone numbering:** the indexed abstract of [《1993年城市电话号码升位有多少？》, 家庭电子, 1994(1), CNKI JTDZ.0.1994-01-052](https://xueshu.baidu.com/usercenter/paper/show?paperid=8675827fd16aca12a941b949d24d9c54) dates Shenyang's six-to-seven-digit change to 1993-08-01. The abstract is searchable; direct access is restricted. Do not have a 1991 Shenyang resident call seven digits the local norm. [A contemporary 1999-01-27 report, 华声报 via Sina](https://news.sina.com.cn/richtalk/news/china/9901/012709.html), announces the 1999-07-22 GSM change from ten to eleven digits. This supports the future-number mismatch, not a claim that a 1991 analog mobile used the later GSM scheme.
+- **Six-box envelopes:** [中国邮政报, 2025-06-27, 国家邮政局发展研究中心 author](http://www.chinapostnews.com.cn/zgyzb/html/2025/20250627/20250627_004/20250627_004_01_9727.html) describes the six-digit postal system, Liaoning's 1978 pilot and nationwide reintroduction in 1986. The clerk's blank envelope has six boxes and no real personal address.
+- **Pencil and cassette:** [东方网·纵相新闻, 2021-03-12, republished by Tencent](https://news.qq.com/rain/a/20210312A0BCL100) recalls using a pencil to recover loose/jammed tape. A pencil beside the bedroom recorder prompts an automatic hand-memory; it is not another puzzle.
+- **Calendar-paper book covers:** [新京报评论, 2023-09-02, via 人民日报客户端](https://www.peopleapp.com/column/30035441732-500000493517) documents old calendars, newspapers and kraft paper reused as schoolbook covers. A small optional textbook beside the register extends the bedroom's saved-calendar detail.
+
+The last three are longstanding everyday practices, not unique proof of the year or documentary evidence of a particular school/apartment. The dialogue and artwork are original interpretations; the sources are not quoted at length or reproduced.
 
 ## Audio (`js/audio.js`, Web Audio, no asset files)
 - **Music:** original, minimal loop in C at 64 BPM using the Fmaj7–G6–Em7–Am7 chord turn common in '90s Mandopop ballads. It combines a soft electric piano with echo, warm pads, tape wobble and faint hiss. The first loop is pads only, then full and sparse melody alternate so it doesn't become repetitive.

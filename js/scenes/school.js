@@ -59,11 +59,15 @@
         id: 'caretaker', name: L('值班师傅', 'School caretaker'), x: 148, y: 243, w: 66, h: 205, walkX: 177, sfx: 'talk',
         use(g) {
           if (g.flag('quest_register')) return g.say([
-            L('师傅：“想起来就说一声。不着急，操场上走走也行。”', 'Caretaker: "Tell me if you remember. No hurry. Take a walk around the playground."'),
+            g.flag('identityRemembered')
+              ? L('师傅：“想起来了就好。天冷，别在风口站着。”', 'Caretaker: "Good that you remember now. It is cold. Stay out of the wind."')
+              : L('师傅：“想起来就说一声。不着急，操场上走走也行。”', 'Caretaker: "Tell me if you remember. No hurry. Take a walk around the playground."'),
           ]);
           g.set('registerStarted');
           const lines = [
-            L('师傅问我找谁。我张了张嘴，竟然说不出自己的名字。', 'He asks who I am looking for. I open my mouth. Somehow, I cannot even say my own name.'),
+            g.flag('identityRemembered')
+              ? L('师傅问我找谁。我报上自己的名字，却解释不清想找哪一年的人。', 'He asks who I am looking for. I can give him my name now, but cannot explain which year the people I seek belong to.')
+              : L('师傅问我找谁。我张了张嘴，竟然说不出自己的名字。', 'He asks who I am looking for. I open my mouth. Somehow, I cannot even say my own name.'),
             L('师傅：“长椅上有本登记簿。看看年份、熟人，也许能想起来。”', 'Caretaker: "There is a register on the bench. Look at the dates and names. Something might come back."'),
           ];
           if (g.flag('registerRead')) {
@@ -73,7 +77,7 @@
         },
       },
       {
-        id: 'register', name: L('长椅上的登记簿', 'Register on the bench'), x: 289, y: 343, w: 116, h: 76, walkX: 337, sfx: 'paper',
+        id: 'register', name: L('长椅上的登记簿', 'Register on the bench'), x: 289, y: 343, w: 85, h: 76, walkX: 337, sfx: 'paper',
         use(g) {
           g.set('registerRead');
           g.say([
@@ -84,6 +88,16 @@
               : L('也许该问问校门边的值班师傅。', 'Perhaps I should ask the caretaker by the gate.'),
             ...(g.flag('registerStarted') ? [...G.verses.concept.lines, gg => gg.addVerse(gg, 'concept')] : []),
           ], () => { if (g.flag('registerStarted')) Q.complete(g, 'register'); });
+        },
+      },
+      {
+        id: 'schoolbook', name: L('包着旧挂历的课本', 'Textbook in an old calendar cover'), x: 376, y: 373, w: 35, h: 27, walkX: 393, sfx: 'paper',
+        use(g) {
+          g.say([
+            L('长椅上还有一本课本，用旧挂历的背面包了书皮。四个角折得很齐，封面一笔一画写着“语文”。', 'A textbook lies on the bench, covered with the reverse of an old calendar page. Four neatly folded corners; "Chinese" written carefully on the front.'),
+            L('翘起的折边里，藏着半片去年的山水。外面是新学期，里面还是旧日子。', 'Under a lifted fold, half of last year\'s landscape is hidden. A new school term outside; old days underneath.'),
+            L('我把那一角压平。这个动作，也像是手比我先记起来的。', 'I smooth the corner down. Another small gesture my hands remember before I do.'),
+          ]);
         },
       },
       {
@@ -130,7 +144,7 @@
             L('我又绕到了这里。明明想开口，却还是低下了头。', 'I find myself here again. I want to speak, yet I lower my eyes.'),
             ...G.verses.waiting.lines,
             gg => gg.addVerse(gg, 'waiting'),
-            L(`还有些回家的线索没有问完。笔记里记着：已经走过 ${Q.count(g)} 条路，至少再试试别的。`, `There are still ways home I have not tried. My notes record ${Q.count(g)} finished leads. I should try the others.`),
+            L(`房间里的推断还难以相信。户外的线索完成了 ${Q.outdoorCount(g)}/${Q.outdoorRequired} 条，也许再走一条路，就能记起自己。`, `The room's deduction is still hard to believe. Outdoor leads: ${Q.outdoorCount(g)}/${Q.outdoorRequired}. Perhaps another road will help me remember myself.`),
           ]);
         },
       },
@@ -201,7 +215,9 @@
         shot.speaking = true;
         g.say([
           L('她抬起头。光从她身后的门缝里漫出来。那些忘记的、走失的，忽然都有了方向。', 'She lifts her head. Light spills from the doorway behind her. Everything forgotten, everything lost, suddenly has a direction.'),
-          L('一个名字，终于越过漫长的寂静，回到了我嘴边。', 'At last, a name crosses the long silence and returns to my lips.'),
+          L('我已经想起自己是谁。这一路，像是终于学会了怎样走到她面前。', 'I remember who I am now. This whole journey feels like learning, at last, how to reach her.'),
+          L('她轻声说：“我醒来的时候，也不知道自己为什么会在这里。可我总觉得，你会来。”', 'She says softly, "When I woke up, I did not know why I was here either. But somehow I felt you would come."'),
+          L('她停了一下，像也有一个遗失很久的字，正在慢慢想起。', 'She pauses, as though a word lost long ago is slowly coming back to her too.'),
           L('我叫木于丁，你叫什么名字？', 'My name is Mu Yuding. What is your name?'),
           L('我叫于欠。', 'My name is Yu Qian.'),
         ], () => {
@@ -238,6 +254,9 @@
       R(c, '#504e42', 296, 403, 8, 24); R(c, '#504e42', 394, 403, 8, 24);
       poly(c, '#d4c6a4', [320, 381, 367, 378, 374, 389, 320, 392]);
       line(c, '#796650', 1, [345, 381, 348, 390]);
+      poly(c, '#d9cfb4', [378, 382, 402, 380, 409, 391, 383, 395]);
+      line(c, '#a9987a', 1, [380, 384, 403, 383, 407, 390]);
+      T(c, '#665d50', '语文', 392, 390, 6, 'center');
       R(c, '#455f56', 437, 247, 113, 114); R(c, '#26392f', 445, 255, 97, 98);
       c.save(); c.strokeStyle = 'rgba(232,230,218,0.6)'; c.lineWidth = 1; c.setLineDash([2, 3]); c.strokeRect(449, 259, 89, 90); c.restore();
       T(c, '#ece9dc', '讲卫生  爱劳动', 494, 282, 13, 'center');

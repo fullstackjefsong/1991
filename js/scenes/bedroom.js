@@ -9,7 +9,7 @@
     poster: L('墙上是1990年北京亚运会的海报，纸角已经微微泛黄。', 'A Beijing 1990 Asian Games poster, its corners slightly yellowed.'),
     tv: L('换遍三个台：新闻联播、正大综艺、雪山飞狐。没有一个属于我熟悉的现在。', 'Three channels: Xinwen Lianbo, Zhengda Variety Show, and Flying Fox of Snowy Mountain. Nothing from my present.'),
     calendar: L('挂历翻在十二月。年份被撕了，只剩“农历辛未年”。', 'The calendar is on December. The year is torn off; only "lunar year Xinwei" remains.'),
-    reveal: L('推断：现在是1991年12月。我回到了三十多年前。', 'Deduction: it is December 1991. I am more than thirty years in the past.'),
+    reveal: L('推断：这些物件像是来自1991年12月。可这不可能。我想不起自己是谁，还不能把一个房间当成答案。', 'Deduction: these objects seem to belong to December 1991. But that cannot be. I cannot remember who I am; one room is not enough to prove where I am.'),
     phone: L('口袋、床边、抽屉：没有我的手机，屋里也没有任何一部手机。', 'Pockets, bedside, drawers: my cellphone is gone. There is no cellphone anywhere in the room.'),
     computer: L('唯一的“电脑”是中华学习机：没有电源适配器，按键也没有反应。', 'The only "computer" is a Zhonghua Learning Computer: no power adapter, no response from the keys.'),
   };
@@ -175,6 +175,8 @@
     circ(c, '#2d2d2b', 540, 250, 9); circ(c, '#2d2d2b', 586, 250, 9);
     R(c, '#3c3c38', 552, 240, 10, 8); R(c, '#3c3c38', 564, 240, 10, 8);
     R(c, '#b8b6ae', 552, 252, 22, 3);
+    line(c, '#b59a60', 2, [531, 266, 575, 266]);
+    poly(c, '#d7c6a2', [575, 265, 581, 266, 575, 267]);
   }
 
   function drawRadiator(c) {
@@ -321,6 +323,7 @@
       }
       for (const entry of g.state.clues) if (clues[entry.id]) entry.text = clues[entry.id];
       g.save();
+      if (!g.flag('revealed')) G.scenes.bedroom.onClue(g, 'calendar');
     },
 
     intro(g) {
@@ -339,6 +342,7 @@
         L('好冷。', 'Cold.'),
         L('有股煤烟味。远处有人在扫雪，扫帚刮着水泥地。', 'The smell of coal smoke. Somewhere outside, someone is sweeping snow — a broom scraping concrete.'),
         L('这是哪儿？', 'Where am I?'),
+        L('我叫什么？一个最简单的问题，竟然想不到答案。', 'What is my name? Such a simple question, and no answer comes.'),
         L('一间陌生的屋子。暖气片在轻轻作响，窗户上结满了冰花。', 'An unfamiliar room. The radiator ticks softly. Frost covers the window.'),
         L('我身上还穿着卫衣和球鞋……和这屋里的一切都格格不入。', "I'm still in my hoodie and sneakers... nothing in this room matches me."),
         gg => gg.set('introDone'),
@@ -357,13 +361,16 @@
         L('挂历翻在十二月，农历是辛未羊年。', 'The calendar is on December, in the lunar year Xinwei, the Goat.'),
         L('这些线索，都指向同一个冬天。', 'All these clues point to the same winter.'),
         L('那么现在是——', 'So it is—'),
-      ], () => (AU.play('reveal'), g.showCard([L('一九九一年 十二月', 'December 1991'), L('沈阳', 'Shenyang')], () => {
-        g.set('revealed');
-        g.addClue('reveal', clues.reveal);
+      ], () => (AU.play('reveal'), g.showCard([L('线索指向：一九九一年 十二月', 'The clues suggest December 1991'), L('沈阳？', 'Shenyang?')], () => {
         g.say([
-          L('……三十多年前。', '...More than thirty years ago.'),
-          L('我得出去看看。', 'I need to go outside.'),
-        ]);
+          L('……不可能。也许只是有人一直留着这些旧东西。', '...Impossible. Perhaps someone simply kept all these old things.'),
+          L('我记得这些节目，记得冬天的气味，却想不起自己叫什么。为什么每一样都熟悉，又都不对？', 'I remember these programs, the smell of winter, but not my own name. Why is everything familiar and everything wrong?'),
+          L('一个房间，说明不了什么。我得出去看看，找能推翻这个念头的证据。', 'One room proves nothing. I need to go outside and find something that disproves this.'),
+        ], () => {
+          g.set('revealed');
+          g.addClue('reveal', clues.reveal);
+          G.world.complete(g, 'bedroom');
+        });
       })));
     },
 
@@ -416,6 +423,7 @@
         use(g) {
           g.say([
             L('双卡录音机。里面有一盘翻录的磁带，标签是手写的：“邓丽君 精选”。', 'A double-cassette recorder. Inside, a dubbed tape with a handwritten label: "Teresa Teng — Best Of".'),
+            L('旁边搁着一支六角铅笔。我把松出来的带子，用铅笔一点点卷回轮孔里。手知道怎么做，仿佛昨天才做过。', 'A hexagonal pencil lies beside it. I use it to wind the loose tape back onto the spool. My hands know how, as though I last did this yesterday.'),
             L('我按下播放键。沙沙的底噪里，歌声慢慢浮了上来……', 'I press play. Through the hiss, a song slowly surfaces...'),
           ]);
         },

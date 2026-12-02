@@ -16,7 +16,12 @@ function game(saved, random = () => 0) {
     save() {},
     say: (lines, done) => queue.push({ lines, done }),
     showCard: (lines, done) => done(),
-    addClue(id, text) { if (!g.has(id)) g.state.clues.push({ id, text }); },
+    addClue(id, text) {
+      if (g.has(id)) return;
+      g.state.clues.push({ id, text });
+      const scene = g.scenes[g.state.scene];
+      if (scene && scene.onClue) scene.onClue(g, id);
+    },
     goto(id, x) {
       g.state.scene = id; g.state.x = x; g.player.x = x;
       if (g.scenes[id].onEnter) g.scenes[id].onEnter(g);
@@ -28,7 +33,7 @@ function game(saved, random = () => 0) {
     G: g, A: {}, AU: { play: name => sounds.push(name), setMood() {}, dissolve() {} },
     window: { matchMedia: () => ({ matches: false }) },
   });
-  for (const file of ['verses.js', 'world.js', 'scenes\\stairwell.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
+  for (const file of ['verses.js', 'world.js', 'scenes\\bedroom.js', 'scenes\\stairwell.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), context);
   }
   g.world.init(g, random);
@@ -54,6 +59,7 @@ function game(saved, random = () => 0) {
     drain();
   }
   function finish(id) {
+    if (id === 'bedroom') for (const hotspot of ['string', 'poster', 'tv', 'tv', 'tv', 'calendar']) use('bedroom', hotspot);
     if (id === 'call') use(g.state.flags.phoneLocation, 'businessman');
     if (id === 'letter') { use('street', 'post'); use('street', 'map'); use('street', 'post'); }
     if (id === 'neighbors') { use('market', 'regular'); use('market', 'tofu'); use('market', 'regular'); }
@@ -82,9 +88,10 @@ test('brick-phone quest tries both numbers, records failure, and cannot be farme
   assert.equal(run.sounds.filter(name => name === 'dial').length, 2);
   assert.equal(run.sounds.filter(name => name === 'unavailable').length, 2);
   assert.match(run.dialogue.map(line => line.en).join(' '), /home number/);
-  assert.equal(run.g.world.count(run.g), 1);
+  assert.match(run.dialogue.map(line => line.en).join(' '), /Eleven digits[\s\S]*here have six[\s\S]*cities have seven/);
+  assert.equal(run.g.world.count(run.g), 2);
   run.finish('call');
-  assert.equal(run.g.world.count(run.g), 1);
+  assert.equal(run.g.world.count(run.g), 2);
   assert.equal(run.sounds.filter(name => name === 'dial').length, 2);
 });
 
@@ -92,35 +99,41 @@ test('multi-stop quests require follow-ups and preserve partial steps across sav
   const run = game();
   run.use('street', 'post'); run.use('street', 'post');
   run.use('market', 'regular'); run.use('market', 'tofu');
-  assert.equal(run.g.world.count(run.g), 0);
+  assert.equal(run.g.world.count(run.g), 1);
   const resumed = game(JSON.parse(JSON.stringify(run.g.state)));
   resumed.use('street', 'post');
   assert.equal(resumed.g.flag('quest_letter'), false);
   resumed.use('street', 'map'); resumed.use('street', 'post');
   resumed.use('market', 'regular');
-  assert.equal(resumed.g.world.count(resumed.g), 2);
+  assert.equal(resumed.g.world.count(resumed.g), 3);
   resumed.use('school', 'register');
   assert.equal(resumed.g.flag('quest_register'), false);
   resumed.use('school', 'caretaker');
   assert.equal(resumed.g.flag('quest_register'), true);
 });
 
-test('any three quests unlock courage, but speaking to her is still a deliberate action', () => {
+test('bedroom plus every pair of outdoor quests restores identity before a deliberate meeting', () => {
   const ids = ['call', 'letter', 'neighbors', 'register'];
-  for (const skipped of ids) {
+  for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
     const run = game();
+    assert.equal(run.g.flag('quest_bedroom'), true);
     run.use('school', 'girl');
     assert.equal(run.g.flag('hesitated'), true);
     assert.equal(run.g.cinematic, undefined);
-    const chosen = ids.filter(id => id !== skipped);
-    for (const id of chosen.slice(0, 2)) run.finish(id);
+    const chosen = [ids[a], ids[b]];
+    run.finish(chosen[0]);
+    assert.match(run.g.world.journal(run.g)[0].text.en, /1 more outdoor lead/);
     run.use('school', 'girl');
     assert.equal(run.g.flag('courage'), false);
+    assert.equal(run.g.flag('identityRemembered'), false);
     assert.equal(run.g.cinematic, undefined);
-    run.finish(chosen[2]);
-    assert.equal(run.g.flag('courage'), true, 'three quests must be sufficient even without the call');
+    run.finish(chosen[1]);
+    assert.equal(run.g.flag('courage'), true, 'the bedroom and any two outdoor quests must be sufficient');
+    assert.equal(run.g.flag('identityRemembered'), true);
+    assert.equal(run.g.has('identity'), true);
+    assert.match(run.dialogue.map(line => line.zh).join(' '), /木于丁。我叫木于丁。/);
     assert.equal(run.g.cinematic, undefined, 'the meeting must not start remotely');
-    assert.equal(run.g.flag('quest_' + skipped), false);
+    for (const skipped of ids.filter(id => !chosen.includes(id))) assert.equal(run.g.flag('quest_' + skipped), false);
     run.use('school', 'girl');
     assert.equal(run.g.cinematic.stage, 'opening');
     run.g.scenes.school.update(run.g, 3.1);
@@ -129,6 +142,7 @@ test('any three quests unlock courage, but speaking to her is still a deliberate
     assert.ok(lines.indexOf('我叫木于丁，你叫什么名字？') < lines.indexOf('我叫于欠。'));
     assert.ok(lines.includes('我叫木于丁，你叫什么名字？'));
     assert.ok(lines.includes('我叫于欠。'));
+    assert.ok(lines.some(line => line.includes('我醒来的时候，也不知道自己为什么会在这里')));
     assert.ok(!lines.some(line => line.includes('于倩')));
     assert.equal(run.g.flag('met'), true);
     run.g.scenes.school.update(run.g, 20);
@@ -140,6 +154,21 @@ test('any three quests unlock courage, but speaking to her is still a deliberate
     const after = [...run.g.scenes.school.afterglow, ...run.g.world.endText].flatMap(l => [l.zh, l.en]).join('\n');
     assert.doesNotMatch(after, /木于丁|于欠|Mu Yuding|Yu Qian/, 'names are not repeated after the exchange');
   }
+});
+
+test('outdoor quests cannot replace the bedroom, and journal progress caps at the requirement', () => {
+  const run = game({ scene: 'bedroom', x: 300, flags: { introDone: true }, clues: [] });
+  for (const id of ['call', 'letter', 'neighbors', 'register']) run.finish(id);
+  assert.equal(run.g.world.count(run.g), 4);
+  assert.equal(run.g.flag('identityRemembered'), false);
+  assert.equal(run.g.flag('courage'), false);
+  assert.equal(run.g.world.ready(run.g), false);
+  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 2\/3/);
+  run.finish('bedroom');
+  assert.equal(run.g.world.count(run.g), 5);
+  assert.equal(run.g.flag('identityRemembered'), true);
+  assert.equal(run.g.world.ready(run.g), true);
+  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 3\/3/);
 });
 
 test('verses are gathered once each, and moments resolve to notebook entries', () => {
@@ -181,7 +210,7 @@ test('dance hall reveals the stranger in sequence, then keeps its optional verse
   assert.equal(run.g.cinematic, null);
   assert.equal(run.g.flag('danceSeen'), true);
   assert.deepEqual([...run.g.state.verses], ['dance']);
-  assert.equal(run.g.world.count(run.g), 0, 'dance hall must not count toward courage');
+  assert.equal(run.g.world.count(run.g), 1, 'only the bedroom counts; dance hall must not count toward courage');
   run.use('street', 'dance');
   assert.equal(run.g.cinematic, null);
   assert.deepEqual([...run.g.state.verses], ['dance']);
@@ -189,14 +218,47 @@ test('dance hall reveals the stranger in sequence, then keeps its optional verse
 
 test('quitting during the realization does not permanently lock the finale', () => {
   const run = game();
-  run.finish('letter'); run.finish('neighbors');
+  run.finish('letter');
   run.g.world.complete(run.g, 'register');
   assert.equal(run.g.flag('courage'), false);
+  assert.equal(run.g.flag('identityRemembered'), false, 'memory is not committed until the reflection finishes');
   const resumed = game(JSON.parse(JSON.stringify(run.g.state)));
   resumed.g.world.onEnter(resumed.g);
   resumed.drain();
   assert.equal(resumed.g.flag('courage'), true);
+  assert.equal(resumed.g.flag('identityRemembered'), true);
   assert.equal(resumed.g.state.clues.filter(clue => clue.id === 'alone').length, 1);
+  resumed.g.world.onEnter(resumed.g);
+  assert.equal(resumed.queue.length, 0, 'completed memory must not replay');
+});
+
+test('older saves keep quest progress and ending state while gaining the bedroom and memory records', () => {
+  for (const flags of [
+    { revealed: true, quest_call: true },
+    { courage: true, quest_call: true, quest_letter: true, quest_neighbors: true },
+    { met: true, finished: true },
+  ]) {
+    const run = game({ scene: 'school', x: 700, flags: { introDone: true, ...flags }, clues: [] });
+    assert.equal(run.g.flag('quest_bedroom'), true);
+    assert.equal(run.g.flag('revealed'), true, 'backfilled room progress must keep the bedroom door usable');
+    for (const [id, value] of Object.entries(flags)) assert.equal(run.g.state.flags[id], value);
+    assert.equal(run.g.flag('identityRemembered'), !!(flags.courage || flags.met));
+    if (flags.courage || flags.met) assert.equal(run.g.has('identity'), true);
+    const restored = game(JSON.parse(JSON.stringify(run.g.state)));
+    assert.equal(restored.g.state.clues.filter(clue => clue.id === 'quest_bedroom').length, 1);
+  }
+});
+
+test('optional quests after memory returns do not make him forget his name again', () => {
+  const run = game();
+  run.finish('letter'); run.finish('neighbors');
+  assert.equal(run.g.flag('identityRemembered'), true);
+  run.dialogue.length = 0;
+  run.finish('call'); run.finish('register');
+  const text = run.dialogue.map(line => line.en).join(' ');
+  assert.doesNotMatch(text, /own name is still missing|cannot even say my own name/);
+  assert.match(text, /My memory has returned/);
+  assert.equal(run.g.state.clues.filter(clue => clue.id === 'identity').length, 1);
 });
 
 test('map routes have valid interior spawn points, including the return from the market', () => {

@@ -29,6 +29,7 @@ function bedroom(state = { flags: {}, clues: [] }, reducedMotion = false) {
     window: { matchMedia: () => ({ matches: reducedMotion }) },
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'verses.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', 'world.js'), 'utf8'), context);
   vm.runInContext(source, context);
   const scene = g.scenes.bedroom;
   const dialogue = [];
@@ -115,7 +116,12 @@ test('date reveal requires all stations and works regardless of clue discovery o
     }
     assert.equal(b.g.flag('revealed'), true);
     assert.equal(b.cards.length, 1);
-    assert.equal(b.cards[0][0].en, 'December 1991');
+    assert.equal(b.cards[0][0].en, 'The clues suggest December 1991');
+    assert.equal(b.g.flag('quest_bedroom'), true);
+    assert.equal(b.g.world.count(b.g), 1);
+    assert.equal(b.g.flag('identityRemembered'), false);
+    assert.equal(b.g.flag('courage'), false, 'the room is a hypothesis, not acceptance');
+    assert.match(b.dialogue.map(line => line.en).join(' '), /One room proves nothing/);
     b.use('calendar');
     assert.equal(b.cards.length, 1);
   }
@@ -139,6 +145,26 @@ test('light toggles repeatedly and darkness still gates the calendar and key', (
   assert.equal(b.g.flag('key'), true);
   assert.equal(b.g.has('calendar'), true);
   assert.equal(b.sounds.filter(name => name === 'click').length, 4);
+});
+
+test('quitting at the date card or disbelief dialogue resumes the unfinished bedroom quest', () => {
+  for (const closeCard of [false, true]) {
+    const b = bedroom();
+    let close;
+    b.g.showCard = (lines, done) => { close = done; };
+    for (const id of ['string', 'poster', 'tv', 'tv', 'tv', 'calendar']) b.use(id);
+    assert.equal(typeof close, 'function');
+    if (closeCard) close();
+    assert.equal(b.g.flag('revealed'), false);
+    assert.equal(b.g.flag('quest_bedroom'), false);
+    const resumed = bedroom(JSON.parse(JSON.stringify(b.g.state)));
+    resumed.scene.onEnter(resumed.g); resumed.drain();
+    assert.equal(resumed.g.flag('revealed'), true);
+    assert.equal(resumed.g.flag('quest_bedroom'), true);
+    assert.equal(resumed.g.flag('identityRemembered'), false);
+    resumed.scene.onEnter(resumed.g); resumed.drain();
+    assert.equal(resumed.cards.length, 1, 'a completed deduction must not replay');
+  }
 });
 
 test('light has a gentle bounded dip, or stays steady with reduced motion', () => {
