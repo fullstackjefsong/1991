@@ -615,8 +615,9 @@
           g.say([
             L('蝴蝶牌缝纫机，黑漆描金。台面上搭着一块自家缝的碎花布罩，踏板磨得发亮——这台机器天天有人用。', 'A Butterfly sewing machine, black lacquer with gold. A homemade floral cover is folded on the table, and the treadle is worn bright. Someone uses it every day.'),
             L('我拉开台面下的小抽屉——', 'I open the little drawer below—'),
-            L('一卷线、一把剪子……还有一把拴着红绳的钥匙。', 'A spool of thread, scissors... and a key on a red string.'),
-            gg => { gg.set('key'); AU.play('key'); gg.toast = { text: L('得到：钥匙', 'Got: key'), t: 2.5 }; },
+            L('一卷线、一把剪子……还有一把拴着红绳的钥匙，旁边压着一张折好的五元纸币。', 'A spool of thread, scissors... a key on a red string, beside a folded five-yuan note.'),
+            L('我把钥匙和钱一起收好。纸币被折得很软，像是在谁手心里攥过很久。', 'I put the key and money away together. The note is soft at the folds, as though someone held it a long time.'),
+            gg => { gg.set('key'); gg.set('cashTaken'); gg.addClue('cash', G.world.cashNote); AU.play('key'); gg.toast = { text: L('得到：钥匙、五元纸币', 'Got: key and five yuan'), t: 2.5 }; },
           ]);
         },
       },

@@ -23,6 +23,7 @@ function game(saved, random = () => 0) {
       if (scene && scene.onClue) scene.onClue(g, id);
     },
     goto(id, x) {
+      g.cinematic = null;
       g.state.scene = id; g.state.x = x; g.player.x = x;
       if (g.scenes[id].onEnter) g.scenes[id].onEnter(g);
       g.world.onEnter(g);
@@ -33,7 +34,7 @@ function game(saved, random = () => 0) {
     G: g, A: {}, AU: { play: name => sounds.push(name), setMood() {}, dissolve() {} },
     window: { matchMedia: () => ({ matches: false }) },
   });
-  for (const file of ['verses.js', 'world.js', 'scenes\\bedroom.js', 'scenes\\stairwell.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\school.js']) {
+  for (const file of ['verses.js', 'world.js', 'scenes\\bedroom.js', 'scenes\\stairwell.js', 'scenes\\street.js', 'scenes\\market.js', 'scenes\\tower.js', 'scenes\\school.js']) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'js', file), 'utf8'), context);
   }
   g.world.init(g, random);
@@ -59,7 +60,16 @@ function game(saved, random = () => 0) {
     drain();
   }
   function finish(id) {
-    if (id === 'bedroom') for (const hotspot of ['string', 'poster', 'tv', 'tv', 'tv', 'calendar']) use('bedroom', hotspot);
+    if (id === 'tower') {
+      for (const hotspot of ['foot', 'bench', 'canal', 'tickets', 'potatoes', 'tickets', 'lift']) use('tower', hotspot);
+      if (g.cinematic) { g.scenes.observation.update(g, 5); drain(); }
+      use('observation', 'view');
+    }
+    if (id === 'bedroom') {
+      g.goto('bedroom', 300); drain();
+      if (!g.flag('light')) use('bedroom', 'string');
+      for (const hotspot of ['poster', 'tv', 'tv', 'tv', 'calendar']) use('bedroom', hotspot);
+    }
     if (id === 'call') use(g.state.flags.phoneLocation, 'businessman');
     if (id === 'letter') { use('street', 'post'); use('street', 'map'); use('street', 'post'); }
     if (id === 'neighbors') { use('market', 'regular'); use('market', 'tofu'); use('market', 'regular'); }
@@ -112,27 +122,34 @@ test('multi-stop quests require follow-ups and preserve partial steps across sav
   assert.equal(resumed.g.flag('quest_register'), true);
 });
 
-test('bedroom plus every pair of outdoor quests restores identity before a deliberate meeting', () => {
+test('bedroom, mandatory tower and every pair of other leads restore identity before a deliberate meeting', () => {
   const ids = ['call', 'letter', 'neighbors', 'register'];
-  for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
+  for (const towerFirst of [true, false]) for (let a = 0; a < ids.length; a++) for (let b = a + 1; b < ids.length; b++) {
     const run = game();
     assert.equal(run.g.flag('quest_bedroom'), true);
     run.use('school', 'girl');
     assert.equal(run.g.flag('hesitated'), true);
-    assert.equal(run.g.cinematic, undefined);
+    assert.ok(!run.g.cinematic);
     const chosen = [ids[a], ids[b]];
+    if (towerFirst) run.finish('tower');
     run.finish(chosen[0]);
     assert.match(run.g.world.journal(run.g)[0].text.en, /1 more outdoor lead/);
     run.use('school', 'girl');
     assert.equal(run.g.flag('courage'), false);
     assert.equal(run.g.flag('identityRemembered'), false);
-    assert.equal(run.g.cinematic, undefined);
+    assert.ok(!run.g.cinematic);
     run.finish(chosen[1]);
-    assert.equal(run.g.flag('courage'), true, 'the bedroom and any two outdoor quests must be sufficient');
+    if (!towerFirst) {
+      run.use('school', 'girl');
+      assert.equal(run.g.flag('courage'), false, 'two other leads must not bypass the tower');
+      assert.ok(!run.g.cinematic, 'she cannot be approached before the tower');
+      run.finish('tower');
+    }
+    assert.equal(run.g.flag('courage'), true, 'bedroom, tower and any two other leads must be sufficient');
     assert.equal(run.g.flag('identityRemembered'), true);
     assert.equal(run.g.has('identity'), true);
     assert.match(run.dialogue.map(line => line.zh).join(' '), /木于丁。我叫木于丁。/);
-    assert.equal(run.g.cinematic, undefined, 'the meeting must not start remotely');
+    assert.ok(!run.g.cinematic, 'the meeting must not start remotely');
     for (const skipped of ids.filter(id => !chosen.includes(id))) assert.equal(run.g.flag('quest_' + skipped), false);
     run.use('school', 'girl');
     assert.equal(run.g.cinematic.stage, 'opening');
@@ -156,19 +173,117 @@ test('bedroom plus every pair of outdoor quests restores identity before a delib
   }
 });
 
-test('outdoor quests cannot replace the bedroom, and journal progress caps at the requirement', () => {
+test('other leads cannot replace either mandatory quest, and progress caps at four', () => {
   const run = game({ scene: 'bedroom', x: 300, flags: { introDone: true }, clues: [] });
+  run.use('bedroom', 'string'); run.use('bedroom', 'sewing');
   for (const id of ['call', 'letter', 'neighbors', 'register']) run.finish(id);
   assert.equal(run.g.world.count(run.g), 4);
   assert.equal(run.g.flag('identityRemembered'), false);
   assert.equal(run.g.flag('courage'), false);
   assert.equal(run.g.world.ready(run.g), false);
-  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 2\/3/);
-  run.finish('bedroom');
+  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 2\/4/);
+  run.finish('tower');
   assert.equal(run.g.world.count(run.g), 5);
+  assert.equal(run.g.flag('identityRemembered'), false);
+  assert.equal(run.g.world.ready(run.g), false, 'the tower and all other leads cannot replace the bedroom');
+  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 3\/4/);
+  run.finish('bedroom');
+  assert.equal(run.g.world.count(run.g), 6);
   assert.equal(run.g.flag('identityRemembered'), true);
   assert.equal(run.g.world.ready(run.g), true);
-  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 3\/3/);
+  assert.match(run.g.world.journal(run.g)[1].text.en, /Journey 4\/4/);
+});
+
+test('tower search, cash change and ticket gate the lift, while the view completes the quest', () => {
+  const run = game();
+  run.use('market', 'towerRoad');
+  assert.equal(run.g.state.scene, 'tower');
+  run.use('tower', 'lift');
+  assert.equal(run.g.state.scene, 'tower');
+  run.use('tower', 'foot'); run.use('tower', 'foot'); run.use('tower', 'bench');
+  assert.equal(run.g.flag('towerSearched'), false, 'repeat visits do not replace the canal');
+  run.use('tower', 'canal');
+  assert.equal(run.g.flag('towerSearched'), true);
+  run.use('tower', 'lift');
+  assert.equal(run.g.state.scene, 'tower', 'a search is not a ticket');
+  run.use('tower', 'tickets'); run.use('tower', 'tickets');
+  assert.equal(run.g.flag('towerTicket'), false, 'five yuan cannot be used without change');
+  assert.match(run.dialogue.map(l => l.en).join(' '), /pay with my phone/);
+  run.use('tower', 'potatoes'); run.use('tower', 'tickets');
+  assert.equal(run.g.flag('towerTicket'), true);
+  run.use('tower', 'lift');
+  assert.equal(run.g.state.scene, 'observation');
+  assert.equal(run.g.cinematic.stage, 'towerLift');
+  run.g.scenes.observation.update(run.g, 4.9);
+  assert.equal(run.g.flag('towerReached'), false);
+  run.g.scenes.observation.update(run.g, 0.1); run.drain();
+  assert.equal(run.g.flag('quest_tower'), false, 'arrival alone is not the encounter');
+  run.use('observation', 'view');
+  assert.equal(run.g.flag('quest_tower'), true);
+  assert.equal(run.g.flag('courage'), false, 'the tower cannot replace two other leads');
+  run.use('observation', 'down'); run.use('tower', 'marketRoad');
+  assert.equal(run.g.state.scene, 'market');
+  for (const id of ['towerEmpty', 'towerTicket', 'quest_tower']) {
+    assert.equal(run.g.state.clues.filter(c => c.id === id).length, 1);
+  }
+});
+
+test('drawer cash is taken once with the key and an empty pocket cannot buy a ticket', () => {
+  const run = game({ scene: 'bedroom', x: 300, flags: { introDone: true, light: true }, clues: [] });
+  run.use('tower', 'foot'); run.use('tower', 'bench'); run.use('tower', 'canal');
+  run.use('tower', 'tickets'); run.use('tower', 'potatoes'); run.use('tower', 'tickets');
+  assert.equal(run.g.flag('towerChange'), false);
+  assert.equal(run.g.flag('towerTicket'), false);
+  assert.match(run.g.world.towerHint(run.g).en, /sewing-machine drawer/);
+  run.use('bedroom', 'sewing');
+  assert.equal(run.g.flag('key'), true);
+  assert.equal(run.g.flag('cashTaken'), true);
+  run.use('tower', 'potatoes'); run.use('tower', 'tickets');
+  run.use('bedroom', 'sewing'); run.use('bedroom', 'sewing');
+  assert.equal(run.g.state.clues.filter(c => c.id === 'cash').length, 1);
+  assert.equal(run.g.flag('towerTicket'), true, 'reopening the drawer cannot reset spent money');
+});
+
+test('tower puzzle and interrupted viewing survive reloads without duplicate purchases or credit', () => {
+  let run = game();
+  for (const id of ['potatoes', 'tickets', 'foot', 'canal', 'bench', 'tickets', 'lift']) {
+    run.use('tower', id);
+    run = game(JSON.parse(JSON.stringify(run.g.state)));
+  }
+  assert.equal(run.g.state.scene, 'observation');
+  run.g.scenes.observation.onEnter(run.g);
+  assert.equal(run.g.cinematic.stage, 'towerLift', 'interrupted lift replays on arrival');
+  run.g.scenes.observation.update(run.g, 5); run.drain();
+  run.g.scenes.observation.hotspots.find(h => h.id === 'view').use(run.g);
+  assert.equal(run.g.flag('quest_tower'), false);
+  run = game(JSON.parse(JSON.stringify(run.g.state)));
+  run.g.scenes.observation.onEnter(run.g);
+  assert.ok(!run.g.cinematic, 'completed lift does not replay');
+  run.use('observation', 'view');
+  for (let i = 0; i < 2; i++) {
+    run.use('observation', 'down'); run.use('tower', 'tickets'); run.use('tower', 'potatoes');
+    run.use('tower', 'lift'); run.use('observation', 'view');
+  }
+  assert.equal(run.g.state.clues.filter(c => c.id === 'quest_tower').length, 1);
+  assert.equal(run.g.state.clues.filter(c => c.id === 'towerTicket').length, 1);
+  assert.equal(run.g.world.outdoorCount(run.g), 0);
+});
+
+test('older courage saves must visit the tower but keep their identity and drawer cash', () => {
+  const run = game({
+    scene: 'school', x: 700,
+    flags: { introDone: true, key: true, courage: true, quest_call: true, quest_letter: true },
+    clues: [],
+  });
+  assert.equal(run.g.flag('cashTaken'), true);
+  assert.equal(run.g.flag('identityRemembered'), true);
+  run.use('school', 'girl'); run.use('school', 'girl');
+  assert.ok(!run.g.cinematic);
+  assert.doesNotMatch(run.dialogue.map(l => l.en).join(' '), /own name feels hidden/);
+  run.finish('tower');
+  assert.equal(run.g.flag('courage'), true);
+  assert.match(run.g.state.clues.find(c => c.id === 'alone').text.en, /speak to her/);
+  assert.doesNotMatch(run.dialogue.map(l => l.en).join(' '), /My name is Mu Yuding/);
 });
 
 test('verses are gathered once each, and moments resolve to notebook entries', () => {
@@ -218,6 +333,7 @@ test('dance hall reveals the stranger in sequence, then keeps its optional verse
 
 test('quitting during the realization does not permanently lock the finale', () => {
   const run = game();
+  run.finish('tower');
   run.finish('letter');
   run.g.world.complete(run.g, 'register');
   assert.equal(run.g.flag('courage'), false);
@@ -241,8 +357,11 @@ test('older saves keep quest progress and ending state while gaining the bedroom
     const run = game({ scene: 'school', x: 700, flags: { introDone: true, ...flags }, clues: [] });
     assert.equal(run.g.flag('quest_bedroom'), true);
     assert.equal(run.g.flag('revealed'), true, 'backfilled room progress must keep the bedroom door usable');
-    for (const [id, value] of Object.entries(flags)) assert.equal(run.g.state.flags[id], value);
+    for (const [id, value] of Object.entries(flags)) {
+      if (id !== 'courage') assert.equal(run.g.state.flags[id], value);
+    }
     assert.equal(run.g.flag('identityRemembered'), !!(flags.courage || flags.met));
+    assert.equal(run.g.flag('courage'), !!flags.met, 'unfinished older games must complete the tower, without losing their name');
     if (flags.courage || flags.met) assert.equal(run.g.has('identity'), true);
     const restored = game(JSON.parse(JSON.stringify(run.g.state)));
     assert.equal(restored.g.state.clues.filter(clue => clue.id === 'quest_bedroom').length, 1);
@@ -251,6 +370,7 @@ test('older saves keep quest progress and ending state while gaining the bedroom
 
 test('optional quests after memory returns do not make him forget his name again', () => {
   const run = game();
+  run.finish('tower');
   run.finish('letter'); run.finish('neighbors');
   assert.equal(run.g.flag('identityRemembered'), true);
   run.dialogue.length = 0;
@@ -264,7 +384,7 @@ test('optional quests after memory returns do not make him forget his name again
 test('map routes have valid interior spawn points, including the return from the market', () => {
   const run = game();
   run.g.scenes.bedroom = { minX: 70, maxX: 920 };
-  for (const scene of ['stairwell', 'street', 'market', 'school']) {
+  for (const scene of ['stairwell', 'street', 'market', 'school', 'tower', 'observation']) {
     for (const exit of Object.values(run.g.scenes[scene].exits)) {
       const next = run.g.scenes[exit.to];
       assert.ok(next, 'exit destination must exist');

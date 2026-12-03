@@ -12,7 +12,9 @@ test('the title links to a guide with working local navigation and screenshots',
 
   const guide = fs.readFileSync(path.join(root, 'walkthrough.html'), 'utf8');
   assert.equal(Array.from(guide.matchAll(/<section\b[^>]*id="stairwell"/g)).length, 1, 'stairwell section should appear once');
-  const ids = new Set(Array.from(guide.matchAll(/\bid="([^"]+)"/g), match => match[1]));
+  const allIds = Array.from(guide.matchAll(/\bid="([^"]+)"/g), match => match[1]);
+  const ids = new Set(allIds);
+  assert.equal(ids.size, allIds.length, 'walkthrough sections and headings must have unique IDs');
   const references = Array.from(guide.matchAll(/\b(?:href|src)="([^"]+)"/g), match => match[1]);
   assert.ok(references.filter(ref => ref.startsWith('assets/walkthrough/')).length >= 5);
   for (const ref of references) {

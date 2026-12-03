@@ -133,18 +133,24 @@
       {
         id: 'girl', name: L('操场那头的她', 'The girl across the playground'), x: 737, y: 245, w: 69, h: 215, walkX: 700, sfx: 'cloth',
         use(g) {
-          if (g.flag('courage')) return meet(g);
+          if (g.flag('courage') && (Q.ready(g) || g.flag('met') || g.flag('finished'))) return meet(g);
           const first = !g.flag('hesitated');
           g.set('hesitated'); g.set('girlSeen');
           g.say(first ? [
-            L('走近了一点，脚步却自己停了。我该说什么？连自己的名字，都像隔着一层雾。', 'A little closer, my feet stop on their own. What could I say? Even my own name feels hidden behind mist.'),
+            g.flag('identityRemembered')
+              ? L('名字已经记起，脚步却还是停了。像有一场没赴完的约，把一句问候留在别处。', 'I remember my name, yet my feet stop. An unfinished meeting seems to have left my greeting somewhere else.')
+              : L('走近了一点，脚步却自己停了。我该说什么？连自己的名字，都像隔着一层雾。', 'A little closer, my feet stop on their own. What could I say? Even my own name feels hidden behind mist.'),
             L('她朝这边看了一眼。我慌忙移开视线，假装在看篮板。', 'She glances my way. I look away too quickly, pretending to study the backboard.'),
-            L('先去找找回家的办法吧。也许找到熟悉的人，我就不会这么无措了。', 'I should find a way home first. Perhaps finding someone familiar will make me feel less lost.'),
+            !g.flag('quest_tower')
+              ? L('彩电塔下，好像也曾这样等过一个人。菜行右边那条路……我得去走一趟。', 'Beneath the TV Tower, I seem to have waited for someone like this. The road to the right of the market... I need to follow it.')
+              : L('先去找找回家的办法吧。也许找到熟悉的人，我就不会这么无措了。', 'I should find a way home first. Perhaps finding someone familiar will make me feel less lost.'),
           ] : [
             L('我又绕到了这里。明明想开口，却还是低下了头。', 'I find myself here again. I want to speak, yet I lower my eyes.'),
             ...G.verses.waiting.lines,
             gg => gg.addVerse(gg, 'waiting'),
-            L(`房间里的推断还难以相信。户外的线索完成了 ${Q.outdoorCount(g)}/${Q.outdoorRequired} 条，也许再走一条路，就能记起自己。`, `The room's deduction is still hard to believe. Outdoor leads: ${Q.outdoorCount(g)}/${Q.outdoorRequired}. Perhaps another road will help me remember myself.`),
+            !g.flag('quest_tower')
+              ? Q.towerHint(g)
+              : L(`别的线索完成了 ${Q.outdoorCount(g)}/${Q.outdoorRequired} 条。笔记里还有没走完的路。`, `Other leads: ${Q.outdoorCount(g)}/${Q.outdoorRequired}. The notebook still holds unfinished roads.`),
           ]);
         },
       },

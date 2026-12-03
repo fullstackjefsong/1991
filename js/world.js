@@ -2,17 +2,25 @@
   const L = G.L;
   const identity = L('我叫木于丁。这里确实是1991年12月。我记得自己长大、离开，记得后来那么多年的日子。那些经历没有消失，是我走回了它们之前。', 'My name is Mu Yuding. This really is December 1991. I remember growing up, leaving, and all the years that followed. Those years have not disappeared. I have walked back to before them.');
   const nextStep = L('我以为自己被留在过去，独自一人。现在我记起了自己，却还欠一个人一句问候。去大西四小学操场，和她说句话。', 'I thought I had been left alone in the past. Now I remember myself, but there is still someone I have not greeted. Go to the Daxi Fourth School playground and speak to her.');
+  const towerStep = L('菜行右边的路通向彩电塔、青年公园。我像是曾在塔下等过一个人，又一起沿着水边走。哪一年？和谁？去绕一圈，再登塔看看。', 'The road beyond the market leads to the TV Tower and Youth Park. I seem to remember waiting for someone beneath it, then walking beside the water together. Which year? With whom? Walk around its base, then go up.');
+  const cashNote = L('缝纫机抽屉里，红绳钥匙旁有一张折好的五元纸币。我把它和钥匙一起收进口袋。', 'Beside the red-string key in the sewing-machine drawer was a folded five-yuan note. I put both in my pocket.');
   function remember(g) {
     g.set('identityRemembered');
     g.addClue('identity', identity);
     g.set('courage');
     g.addClue('alone', nextStep);
+    g.state.clues.find(clue => clue.id === 'alone').text = nextStep;
   }
   const quests = {
     bedroom: {
       title: L('房间指向的冬天', 'The winter inside the room'),
       hint: L('必做：开灯，查看亚运会海报、三个电视频道和十二月挂历，读完推断。', 'Required: turn on the light, examine the Games poster, all three TV channels and the December calendar; finish the deduction.'),
       note: L('房间里的证据都指向1991年12月。可我无法相信，也想不起自己的名字。一切熟悉，却又不属于我。还得出去找证据。', 'The room points to December 1991. I cannot believe it, or remember my own name. Everything is familiar, yet none of it feels mine. I need evidence outside.'),
+    },
+    tower: {
+      title: L('塔下没有等到的人', 'The person missing beneath the tower'),
+      hint: L('必做：菜行向右。找塔脚、长椅、河边，再换零钱买票登塔，走到观景窗。', 'Required: right of the market. Search the tower foot, bench and canal; get change, buy a ticket, take the lift and examine the viewing window.'),
+      note: L('我绕过塔脚、长椅和结冰的河岸，没有找到记忆里同行的人。登到观光厅，满城窗户里都亮着别人的冬天。我一直留着身边那半步空位，原来不是为了一个人走回去。', 'At the tower foot, bench and frozen canal, I found no one from that half-remembered walk. From the observation hall, every lit window held someone else\'s winter. I kept half a step empty beside me. Perhaps I was never meant to walk back alone.'),
     },
     call: {
       title: L('借一通电话', 'Borrow a telephone'),
@@ -36,10 +44,11 @@
     },
   };
   const Q = G.world = {
-    quests, required: 3, outdoorRequired: 2, reflecting: false,
+    quests, required: 4, outdoorRequired: 2, reflecting: false,
+    cashNote,
     count: g => Object.keys(quests).filter(id => g.flag('quest_' + id)).length,
-    outdoorCount: g => Object.keys(quests).filter(id => id !== 'bedroom' && g.flag('quest_' + id)).length,
-    ready: g => g.flag('quest_bedroom') && Q.outdoorCount(g) >= Q.outdoorRequired,
+    outdoorCount: g => ['call', 'letter', 'neighbors', 'register'].filter(id => g.flag('quest_' + id)).length,
+    ready: g => g.flag('quest_bedroom') && g.flag('quest_tower') && Q.outdoorCount(g) >= Q.outdoorRequired,
     // Winter cabbage is everywhere; noticing it in three different places becomes a notebook entry.
     cabbageSources: ['stairwell', 'balconies', 'truck', 'granny'],
     cabbage(g, id) {
@@ -52,18 +61,22 @@
       Q.reflecting = false;
       // Earlier versions required the room deduction before leaving, but did not count it as a quest.
       if (!g.flag('quest_bedroom') && (g.flag('revealed') || g.flag('doorUnlocked') ||
-        (g.flag('introDone') && ['stairwell', 'street', 'market', 'school'].includes(g.state.scene)))) {
+        (g.flag('introDone') && ['stairwell', 'street', 'market', 'school', 'tower', 'observation'].includes(g.state.scene)))) {
         g.set('quest_bedroom');
         g.set('revealed');
       }
       for (const [id, quest] of Object.entries(quests)) {
         if (g.flag('quest_' + id)) g.addClue('quest_' + id, quest.note);
       }
+      // Old key holders took the same drawer contents; never replenish spent cash.
+      if (g.flag('key') && !g.flag('cashTaken')) g.set('cashTaken');
+      if (g.flag('cashTaken')) g.addClue('cash', cashNote);
       if (g.flag('courage') || g.flag('met') || g.flag('finished')) remember(g);
+      if (!g.flag('quest_tower') && !g.flag('met') && !g.flag('finished')) g.set('courage', false);
       for (const clue of g.state.clues) {
         const quest = quests[clue.id.replace(/^quest_/, '')];
         if (clue.id.startsWith('quest_') && quest) clue.text = quest.note;
-        if (clue.id === 'alone') clue.text = nextStep;
+        if (clue.id === 'alone') clue.text = g.flag('courage') ? nextStep : towerStep;
         if (clue.id === 'reveal') clue.text = quests.bedroom.note;
       }
       if (g.state.flags.phoneLocation === undefined) g.set('phoneLocation', random() < 0.5 ? 'street' : 'market');
@@ -93,10 +106,15 @@
         L('我真的，一个人留在过去了。', 'I really am here alone, in the past.'),
         ...G.verses.nobody.lines,
         gg => gg.addVerse(gg, 'nobody'),
-        L('可那些散落的画面，开始一张一张接起来。我记得自己长大，离开，记得后来那么多年的日子。', 'Yet the scattered images begin to join. I remember growing up, leaving, all the years that followed.'),
-        L('还有一个被我忘记的名字。不是别人的，是我的。', 'And a name I had forgotten. Not someone else\'s. Mine.'),
-        L('木于丁。我叫木于丁。', 'Mu Yuding. My name is Mu Yuding.'),
+        ...(g.flag('identityRemembered') ? [
+          L('我没有再忘记自己的名字。只是直到登上那座塔，才明白记起自己，并不等于知道该往哪里去。', 'I have not forgotten my name again. Only up on the tower did I understand: remembering myself is not the same as knowing where to go.'),
+        ] : [
+          L('可那些散落的画面，开始一张一张接起来。我记得自己长大，离开，记得后来那么多年的日子。', 'Yet the scattered images begin to join. I remember growing up, leaving, all the years that followed.'),
+          L('还有一个被我忘记的名字。不是别人的，是我的。', 'And a name I had forgotten. Not someone else\'s. Mine.'),
+          L('木于丁。我叫木于丁。', 'Mu Yuding. My name is Mu Yuding.'),
+        ]),
         L('这些路没有把我送回去，却一点一点，把我还给了自己。', 'These roads have not taken me home. Little by little, they have given me back to myself.'),
+        L('在塔上，我把整座城找了一遍。现在才明白，不必等到认清每一扇窗，才敢敲一扇门。', 'From the tower I searched the whole city. I do not have to recognize every window before daring to knock on one door.'),
         L('只是记起自己，还不算走完。有一个人的名字仍在雾里，一想到她，心就像漏跳了一拍。', 'Remembering myself is not the whole journey. Someone else\'s name is still in the mist. The thought of her makes my heart miss a beat.'),
         g.flag('girlSeen')
           ? L('可操场上的那个身影……我还没有问过她的名字。', 'But that figure in the playground... I have not even asked her name.')
@@ -108,21 +126,30 @@
       });
     },
     journal(g) {
-      const requiredDone = Number(g.flag('quest_bedroom')) + Math.min(Q.outdoorCount(g), Q.outdoorRequired);
+      const requiredDone = Number(g.flag('quest_bedroom')) + Number(g.flag('quest_tower')) + Math.min(Q.outdoorCount(g), Q.outdoorRequired);
       const remaining = Math.max(0, Q.outdoorRequired - Q.outdoorCount(g));
-      const progress = L(`主线 ${requiredDone}/${Q.required} · 房间必做 + 户外任意两项（共五项）`, `Journey ${requiredDone}/${Q.required} · bedroom required + any two outdoors (five available)`);
+      const progress = L(`主线 ${requiredDone}/${Q.required} · 房间 + 彩电塔必做，另选四项中的两项`, `Journey ${requiredDone}/${Q.required} · bedroom + tower required; any two of four other leads`);
       const goal = g.flag('courage')
         ? L('现在：回到学校操场，向她开口。', 'Now: return to the playground and speak to her.')
         : g.flag('quest_bedroom')
           ? remaining
-            ? L(`现在：房间里的推断还难以相信。还差 ${remaining} 条户外线索，才能确认年代，找回自己。`, `Now: the room's deduction is hard to believe. Follow ${remaining} more outdoor lead${remaining === 1 ? '' : 's'} to confirm the year and remember yourself.`)
-            : L('现在：把心里的独白读完。有些记忆正慢慢回来。', 'Now: finish the reflection. Some memories are beginning to return.')
+            ? L(`现在：另四项还差 ${remaining} 条线索。${g.flag('quest_tower') ? '塔上的风景还留在心里。' : '彩电塔也一定要去。'}`, `Now: follow ${remaining} more outdoor lead${remaining === 1 ? '' : 's'}. ${g.flag('quest_tower') ? 'The view from the tower stays with me.' : 'The tower journey is also required.'}`)
+            : !g.flag('quest_tower')
+              ? towerStep
+              : L('现在：把心里的独白读完。有些记忆正慢慢回来。', 'Now: finish the reflection. Some memories are beginning to return.')
           : L('现在：先拼齐房间里的日期证据。我是谁？这里为什么这么眼熟？', 'Now: piece together the date evidence in the bedroom. Who am I? Why does this place feel familiar?');
       return [{ text: goal }, { text: progress }, ...Object.entries(quests).map(([id, quest]) => ({
         text: g.flag('quest_' + id)
           ? L('已完成 · ' + quest.title.zh, 'Done · ' + quest.title.en)
-          : L('待寻找 · ' + quest.title.zh + '：' + quest.hint.zh, 'Open · ' + quest.title.en + ': ' + quest.hint.en),
+          : L('待寻找 · ' + quest.title.zh + '：' + (id === 'tower' ? Q.towerHint(g).zh : quest.hint.zh), 'Open · ' + quest.title.en + ': ' + (id === 'tower' ? Q.towerHint(g).en : quest.hint.en)),
       }))];
+    },
+    towerHint(g) {
+      if (!g.flag('towerSearched')) return quests.tower.hint;
+      if (!g.flag('cashTaken')) return L('回房间开灯，查看缝纫机抽屉，取出钥匙旁的钱。', 'Return to the bedroom, turn on the light and take the cash beside the key in the sewing-machine drawer.');
+      if (!g.flag('towerChange') && !g.flag('towerTicket')) return L('塔下烤地瓜摊能换零钱，再去售票窗买票。', 'The sweet-potato seller can change your note. Then return to the ticket window.');
+      if (!g.flag('towerTicket')) return L('拿两张一元纸币去售票窗买票。', 'Take two one-yuan notes to the ticket window.');
+      return L('去检票口乘电梯，登塔后走到观景窗。', 'Use the lift entrance, then walk to the viewing window upstairs.');
     },
     phoneHotspot(location, x) {
       return {

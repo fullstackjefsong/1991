@@ -13,7 +13,7 @@
   G.scenes.market = {
     name: L('大西菜行 · 暖棚里的冬天', 'Daxi Market · winter under one roof'),
     floorY: 470, minX: 28, maxX: 932,
-    exits: { left: { to: 'street', x: 895 } },
+    exits: { left: { to: 'street', x: 895 }, right: { to: 'tower', x: 90 } },
     onEnter(g) {
       if (g.flag('marketVisited')) return;
       g.set('marketVisited');
@@ -23,6 +23,10 @@
       ]);
     },
     hotspots: [
+      {
+        id: 'towerRoad', name: L('去彩电塔、青年公园', 'Toward the TV Tower and Youth Park'), x: 822, y: 150, w: 138, h: 40, walkX: 932, sfx: null,
+        use: g => g.goto('tower', 90),
+      },
       {
         id: 'exit', name: L('回到大西路', 'Back to Daxi Road'), x: 0, y: 240, w: 70, h: 261, walkX: 28, sfx: null,
         use: g => g.goto('street', 895),
@@ -187,7 +191,9 @@
       R(c, '#6d5a42', 134, 440, 10, 16); circ(c, '#ddd2b5', 139, 446, 3.5);
       if (g.state.flags.phoneLocation === 'market') A.npc(c, 828, 451, { coat: '#4b3830', scarf: '#9a8457', phone: true });
       R(c, 'rgba(57,46,26,0.12)', 0, 0, 960, 540);
-      A.routeLabels(c, g, L('大西路', 'Daxi Road'), null);
+      R(c, '#5e7065', 822, 158, 138, 29);
+      T(c, '#e3d8b8', '彩电塔 · 青年公园 →', 891, 178, 13, 'center');
+      A.routeLabels(c, g, L('大西路', 'Daxi Road'), L('彩电塔 · 青年公园', 'TV Tower · Youth Park'));
     },
   };
 })();
