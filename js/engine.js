@@ -64,6 +64,7 @@
     walkthroughLink.hidden = true;
     newGameButton.hidden = true;
     G.queue = []; G.card = null; G.notebook = false; G.notePage = 0; G.cinematic = null; G.keys = {}; G.mode = 'play';
+    if (G.thoughts) G.thoughts.reset();
     if (sv && sv.state && sv.state.flags.introDone) {
       G.state = sv.state; P.x = G.state.x || 300; P.facing = 1;
       if (G.world) G.world.init(G);
@@ -229,6 +230,7 @@
       const exit = P.x <= s.minX ? s.exits.left : P.x >= s.maxX ? s.exits.right : null;
       if (exit && (!exit.enabled || exit.enabled(G))) G.goto(exit.to, exit.x);
     }
+    if (G.thoughts) G.thoughts.update(G, dt, !!blocked());
     if ((saveTimer += dt) > 3) { saveTimer = 0; G.save(); }
   }
 
@@ -298,6 +300,17 @@
       n -= chars.length;
     });
     if (d.shown >= d.len && Math.floor(G.time * 2.5) % 2) A.text(c, '#d8b878', '▼', bx + bw - 34, by + bh - 16, 16);
+  }
+  function drawThought() {
+    const thought = G.thoughts && G.thoughts.active;
+    if (!thought || blocked()) return;
+    c.font = font(19);
+    const lines = wrap(G.t(thought.text), W - 100);
+    c.save();
+    c.globalAlpha = Math.min(1, thought.elapsed, thought.duration - thought.elapsed);
+    panel(25, H - 65 - (lines.length - 1) * 25, W - 50, 30 + (lines.length - 1) * 25, 'rgba(14,15,13,0.65)');
+    lines.forEach((ln, i) => A.text(c, '#e8dfcb', ln, W / 2, H - 48 - (lines.length - 1 - i) * 25, 19, 'center'));
+    c.restore();
   }
   function drawNotebook() {
     const x = 150, y = 50, w = W - 300, h = H - 100;
@@ -431,7 +444,7 @@
       }
     }
     if (G.fade.a > 0) { c.fillStyle = `rgba(0,0,0,${G.fade.a})`; c.fillRect(0, 0, W, H); }
-    if (G.mode === 'play') { drawCard(); drawDialogue(); if (G.notebook) drawNotebook(); drawToast(); }
+    if (G.mode === 'play') { drawThought(); drawCard(); drawDialogue(); if (G.notebook) drawNotebook(); drawToast(); }
   }
 
   let last = 0;

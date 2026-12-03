@@ -216,7 +216,11 @@ test('tower search, cash change and ticket gate the lift, while the view complet
   assert.equal(run.g.cinematic.stage, 'towerLift');
   run.g.scenes.observation.update(run.g, 4.9);
   assert.equal(run.g.flag('towerReached'), false);
+  assert.ok(!(run.g.state.verses || []).includes('skyline'));
   run.g.scenes.observation.update(run.g, 0.1); run.drain();
+  assert.ok(run.g.state.verses.includes('skyline'), 'the poem is kept on arrival, before examining the window');
+  assert.equal(run.queue.length, 0, 'arrival poetry must not open a blocking dialogue');
+  assert.equal(run.g.thoughts.active.id, 'towerVista');
   assert.equal(run.g.flag('quest_tower'), false, 'arrival alone is not the encounter');
   run.use('observation', 'view');
   assert.equal(run.g.flag('quest_tower'), true);
@@ -267,6 +271,62 @@ test('tower puzzle and interrupted viewing survive reloads without duplicate pur
   assert.equal(run.g.state.clues.filter(c => c.id === 'quest_tower').length, 1);
   assert.equal(run.g.state.clues.filter(c => c.id === 'towerTicket').length, 1);
   assert.equal(run.g.world.outdoorCount(run.g), 0);
+  assert.equal(run.g.state.verses.filter(id => id === 'skyline').length, 1);
+});
+
+test('walking thoughts expire without dialogue or quest credit and stay read across saves', () => {
+  const run = game();
+  const h = run.g.thoughts;
+  h.update(run.g, 4, false);
+  assert.equal(h.active, null, 'standing still must not start a traversal thought');
+  run.g.player.walking = true;
+  h.update(run.g, 1.3, false);
+  assert.equal(h.active.id, 'journey');
+  assert.equal(run.queue.length, 0);
+  assert.equal(run.g.flag('thought_journey'), false, 'do not record an unread caption');
+  assert.equal(run.g.flag('courage'), false);
+  h.update(run.g, h.active.duration, false);
+  assert.equal(h.active, null);
+  assert.equal(run.g.flag('thought_journey'), true);
+  const resumed = game(JSON.parse(JSON.stringify(run.g.state)));
+  resumed.g.player.walking = true;
+  resumed.g.thoughts.update(resumed.g, 15, false);
+  assert.equal(resumed.g.thoughts.active, null, 'a completed thought must not repeat after reload');
+  assert.equal(resumed.g.world.count(resumed.g), 1, 'only the bedroom is complete');
+});
+
+test('thoughts pause for overlays and scene changes discard unfinished captions without marking them read', () => {
+  const run = game();
+  const h = run.g.thoughts;
+  run.g.player.walking = true;
+  h.update(run.g, 4, false);
+  const duration = h.active.duration;
+  h.update(run.g, duration + 5, true);
+  assert.equal(h.active.elapsed, 0, 'overlay time must not consume reading time');
+  run.g.goto('market', 65);
+  h.update(run.g, 0, true);
+  assert.equal(h.active, null, 'the previous room must not leak its caption through the fade');
+  assert.equal(run.g.flag('thought_journey'), false);
+  run.drain(); run.g.goto('street', 120); run.drain();
+  h.update(run.g, 4, false);
+  assert.equal(h.active.id, 'journey', 'an interrupted thought remains available');
+});
+
+test('older observation saves gain the new poem once, without replaying the lift or completing the quest', () => {
+  const run = game({
+    scene: 'observation', x: 165,
+    flags: { introDone: true, key: true, towerReached: true, towerTicket: true },
+    clues: [], verses: [],
+  });
+  run.g.scenes.observation.onEnter(run.g);
+  assert.ok(!run.g.cinematic);
+  assert.equal(run.queue.length, 0);
+  assert.equal(run.g.thoughts.active.id, 'towerVista');
+  run.g.thoughts.update(run.g, run.g.thoughts.active.duration, false);
+  run.g.scenes.observation.onEnter(run.g);
+  assert.equal(run.g.thoughts.active, null);
+  assert.equal(run.g.state.verses.filter(id => id === 'skyline').length, 1);
+  assert.equal(run.g.flag('quest_tower'), false);
 });
 
 test('older courage saves must visit the tower but keep their identity and drawer cash', () => {

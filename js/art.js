@@ -163,6 +163,7 @@
   // A quiet ambient caption above the route bar: { text, t } fades out as t runs down.
   A.ambient = (c, g, amb) => {
     if (!amb || amb.t <= 0) return;
+    if (g.thoughts && g.thoughts.active) return;
     c.save(); c.globalAlpha = Math.min(1, amb.t / 1.5, (amb.total - amb.t) / 1.2);
     A.text(c, 'rgba(20,18,16,0.55)', g.t(amb.text), 481, 497, 16, 'center');
     A.text(c, '#efe4c8', g.t(amb.text), 480, 496, 16, 'center');

@@ -13,6 +13,11 @@
     }
   }
 
+  function keepVista(g) {
+    g.addVerse(g, 'skyline');
+    g.thoughts.show(g, 'towerVista');
+  }
+
   function tree(c, x, y, scale) {
     c.save(); c.translate(x, y); c.scale(scale, scale);
     line(c, '#4d504a', 7, [0, 0, -4, -110, 3, -211]);
@@ -231,7 +236,7 @@
       if (!g.flag('towerReached')) {
         g.cinematic = { stage: 'towerLift', time: 0 };
         AU.play('door');
-      }
+      } else keepVista(g);
     },
     hotspots: [
       {
@@ -273,10 +278,7 @@
       g.cinematic = null;
       // Commit arrival, not the quest: the player still has to walk to the window.
       g.set('towerReached');
-      g.say([
-        L('电梯门打开，人声忽然轻了。观光厅的玻璃外面，是整座冬天的沈阳。', 'The lift doors open. Voices grow quiet. Beyond the glass is the whole winter city.'),
-        L('我向观景窗走过去。脚下这么高，身边那半步，却还是空的。', 'I walk toward the viewing window. So much space below me. Still half a step empty beside me.'),
-      ]);
+      keepVista(g);
     },
     draw(c, g) {
       const sky = c.createLinearGradient(0, 0, 0, 350);

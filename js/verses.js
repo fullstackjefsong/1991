@@ -75,6 +75,10 @@
       L('灰色的天，白色的地，', 'Grey sky, white ground;'),
       L('我是一个黑点。', 'I am a single dark speck.'),
     ] },
+    skyline: { lines: [
+      L('一个陌生又熟悉的城市背影，', 'The silhouette of a city, strange yet familiar,'),
+      L('在夕阳中形成。', 'takes shape in the setting sun.'),
+    ] },
   };
 
   G.verses = V;
@@ -97,4 +101,58 @@
     G.addVerse(g, id);
     if (done) done();
   });
+
+  const thoughts = {
+    mirror: { scene: 'bedroom', when: g => g.player.x > 540 && !g.flag('identityRemembered'),
+      text: L('镜子中的人，是我吗？', 'The person in the mirror. Is that me?') },
+    still: { scene: 'stairwell',
+      text: L('一切都似乎停止了。', 'Everything seems to have stopped.') },
+    journey: { scene: 'street',
+      text: L('我的每一步都是旅途，我的每一秒都是漂泊中的回忆。', 'Every step I take is a journey. Every second is a memory adrift.') },
+    lights: { scene: 'market',
+      text: L('远处的灯火中，人影晃动，笑语不断。', 'In the distant lights, figures move. Laughter goes on.') },
+    shores: { scene: 'tower', when: g => g.player.x > 740,
+      text: L('世界在缩小，你和我却总是在两岸遥望。', 'The world grows smaller, yet you and I still gaze from opposite shores.') },
+    hesitation: { scene: 'school', when: g => !g.flag('courage'),
+      text: L('是什么让我举棋不定，停驻在这路边的肃静中？', 'What holds me undecided, standing in the stillness beside this road?') },
+    acceptance: { scene: 'school', when: g => g.flag('courage'),
+      text: L('接纳这所有的一切。', 'Accept all of this.') },
+    towerVista: { scene: 'observation', manual: true, text: G.verseText('skyline') },
+  };
+  const H = G.thoughts = {
+    entries: thoughts, active: null, scene: null, walked: 0, rest: 3,
+    reset() { H.active = null; H.scene = null; H.walked = 0; H.rest = 3; },
+    enter(g) { H.reset(); H.scene = g.state.scene; },
+    show(g, id) {
+      const entry = thoughts[id];
+      if (!entry) throw new Error('Unknown thought: ' + id);
+      if (H.scene !== g.state.scene) H.enter(g);
+      if (g.flag('thought_' + id)) return;
+      H.active = {
+        id, text: entry.text, elapsed: 0,
+        duration: Math.max(8, entry.text.zh.length / 6, entry.text.en.length / 14) + 2,
+      };
+    },
+    update(g, dt, paused) {
+      if (H.scene !== g.state.scene) H.enter(g);
+      if (paused) return;
+      if (H.active) {
+        H.active.elapsed += dt;
+        if (H.active.elapsed >= H.active.duration) {
+          g.set('thought_' + H.active.id);
+          H.active = null; H.rest = 8;
+        }
+        return;
+      }
+      H.rest = Math.max(0, H.rest - dt);
+      if (g.player.walking) H.walked += dt;
+      if (H.rest > 0 || H.walked < 1.2) return;
+      const id = Object.keys(thoughts).find(key => {
+        const entry = thoughts[key];
+        return !entry.manual && entry.scene === g.state.scene && !g.flag('thought_' + key) &&
+          (!entry.when || entry.when(g));
+      });
+      if (id) H.show(g, id);
+    },
+  };
 })();
