@@ -1,7 +1,7 @@
 (function () {
   const L = G.L;
-  const identity = L('我叫木于丁。这里确实是1991年12月。我记得自己长大、离开，记得后来那么多年的日子。那些经历没有消失，是我走回了它们之前。', 'My name is Mu Yuding. This really is December 1991. I remember growing up, leaving, and all the years that followed. Those years have not disappeared. I have walked back to before them.');
-  const nextStep = L('我以为自己被留在过去，独自一人。现在我记起了自己，却还欠一个人一句问候。去大西四小学操场，和她说句话。', 'I thought I had been left alone in the past. Now I remember myself, but there is still someone I have not greeted. Go to the Daxi Fourth School playground and speak to her.');
+  const identity = L('我叫木于丁。我记得自己长大、离开，记得后来那么多年的日子。可眼前偏偏是1991年12月，像一段怎么也醒不过来的旧梦。', 'My name is Mu Yuding. I remember growing up, leaving, and all the years that followed. Yet before me is December 1991, like an old dream I cannot wake from.');
+  const nextStep = L('我记起了自己，却仍有一个身影留在操场上。去大西四小学，至少问一问她的名字。', 'I remember myself, yet one figure remains in the playground. Go to Daxi Fourth School and at least ask her name.');
   const towerStep = L('菜行右边的路通向彩电塔、青年公园。我像是曾在塔下等过一个人，又一起沿着水边走。哪一年？和谁？去绕一圈，再登塔看看。', 'The road beyond the market leads to the TV Tower and Youth Park. I seem to remember waiting for someone beneath it, then walking beside the water together. Which year? With whom? Walk around its base, then go up.');
   const cashNote = L('缝纫机抽屉里，红绳钥匙旁有一张折好的五元纸币。我把它和钥匙一起收进口袋。', 'Beside the red-string key in the sewing-machine drawer was a folded five-yuan note. I put both in my pocket.');
   function remember(g) {
@@ -20,7 +20,7 @@
     tower: {
       title: L('塔下没有等到的人', 'The person missing beneath the tower'),
       hint: L('必做：菜行向右。找塔脚、长椅、河边，再换零钱买票登塔，走到观景窗。', 'Required: right of the market. Search the tower foot, bench and canal; get change, buy a ticket, take the lift and examine the viewing window.'),
-      note: L('我绕过塔脚、长椅和结冰的河岸，没有找到记忆里同行的人。登到观光厅，满城窗户里都亮着别人的冬天。我一直留着身边那半步空位，原来不是为了一个人走回去。', 'At the tower foot, bench and frozen canal, I found no one from that half-remembered walk. From the observation hall, every lit window held someone else\'s winter. I kept half a step empty beside me. Perhaps I was never meant to walk back alone.'),
+      note: L('我绕过塔脚、长椅和结冰的河岸，没有找到记忆里同行的人。登到观光厅，满城窗户里都亮着别人的冬天。身边那半步空位还在，那条一起走过的路，却已经找不回来了。', 'At the tower foot, bench and frozen canal, I found no one from that half-remembered walk. From the observation hall, every lit window held someone else\'s winter. The half step beside me remains empty; the path we once walked cannot be found again.'),
     },
     call: {
       title: L('借一通电话', 'Borrow a telephone'),
@@ -102,8 +102,8 @@
         L('我一直在找一条回去的路。可每一条熟悉的线索，都断在同一个地方。', 'I keep searching for a way back. Every familiar thread breaks at the same place.'),
         L('屋里的东西，还能说是旧物。可走出那扇门，街上的人也把这个冬天，当成理所当然的今天。', 'The things in the room could have been keepsakes. But outside that door, everyone lives in this winter as naturally as today.'),
         L('不是摆设，不是旧节目，也不是谁在跟我开玩笑。这里确实是1991年，十二月。', 'Not old props. Not a rerun. Nobody is playing a trick on me. This really is December 1991.'),
-        L('我认识的人，还没有走到我认识他们的那一天。知道我是谁的人，在这里一个也没有。', 'The people I know have not yet reached the day I meet them. Nobody here knows who I am.'),
-        L('我真的，一个人留在过去了。', 'I really am here alone, in the past.'),
+        L('我认识的人，都还留在各自的少年里。知道我是谁的人，在这里一个也没有。', 'The people I know are still somewhere in their own youth. Nobody here knows who I am.'),
+        L('我像是一个人，走进了一段回不去的年月。', 'It is as though I have wandered alone into years that cannot be returned to.'),
         ...G.verses.nobody.lines,
         gg => gg.addVerse(gg, 'nobody'),
         ...(g.flag('identityRemembered') ? [
@@ -113,12 +113,12 @@
           L('还有一个被我忘记的名字。不是别人的，是我的。', 'And a name I had forgotten. Not someone else\'s. Mine.'),
           L('木于丁。我叫木于丁。', 'Mu Yuding. My name is Mu Yuding.'),
         ]),
-        L('这些路没有把我送回去，却一点一点，把我还给了自己。', 'These roads have not taken me home. Little by little, they have given me back to myself.'),
-        L('在塔上，我把整座城找了一遍。现在才明白，不必等到认清每一扇窗，才敢敲一扇门。', 'From the tower I searched the whole city. I do not have to recognize every window before daring to knock on one door.'),
+        L('这些路没有把我送回去，只是一点一点，让我看清自己已经离开了多远。', 'These roads have not taken me home. Little by little, they show me how far I have already gone.'),
+        L('在塔上，我把整座城找了一遍。那条一起走过的路还在雾里，可走在路上的少年，已经不在了。', 'From the tower I searched the whole city. The path we walked is still in the haze, but the young people who walked it are gone.'),
         L('只是记起自己，还不算走完。有一个人的名字仍在雾里，一想到她，心就像漏跳了一拍。', 'Remembering myself is not the whole journey. Someone else\'s name is still in the mist. The thought of her makes my heart miss a beat.'),
         g.flag('girlSeen')
           ? L('可操场上的那个身影……我还没有问过她的名字。', 'But that figure in the playground... I have not even asked her name.')
-          : L('不知为什么，我总想去学校的操场。仿佛有什么人，正等在那里。', 'I do not know why I keep thinking of the school playground. As though someone is waiting there.'),
+          : L('不知为什么，我总想去学校的操场。好像那里还留着一个，我来不及告别的冬天。', 'I do not know why I keep thinking of the school playground. As though a winter I never said goodbye to is still there.'),
       ], () => {
         remember(g);
         Q.reflecting = false;
@@ -187,10 +187,9 @@
     endLight: true,
     endText: [
       L('一九九一年，十二月。', 'December, 1991.'),
-      L('走了几十年，才走到她面前。', 'It took decades to walk this far. To her.'),
-      L('原来我要找的，一直在这里等我。', 'What I was searching for had been waiting here all along.'),
+      L('走了几十年，又走回那个冬天。', 'After decades, I walked back into that winter.'),
+      L('原来有些人，只能在回不去的地方相遇。', 'Some people can be met only where we can never return.'),
       L('当时不能体会到的，是纯洁。', 'What I could not feel then was how pure it was.'),
-      L('这一次，不会再错过了。', 'This time, we will not miss each other.'),
       L('终 · 按 R 重新开始', 'End · Press R to begin again'),
     ],
   };

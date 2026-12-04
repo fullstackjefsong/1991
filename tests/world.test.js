@@ -159,7 +159,7 @@ test('bedroom, mandatory tower and every pair of other leads restore identity be
     assert.ok(lines.indexOf('我叫木于丁，你叫什么名字？') < lines.indexOf('我叫于欠。'));
     assert.ok(lines.includes('我叫木于丁，你叫什么名字？'));
     assert.ok(lines.includes('我叫于欠。'));
-    assert.ok(lines.some(line => line.includes('我醒来的时候，也不知道自己为什么会在这里')));
+    assert.ok(lines.some(line => line.includes('隔着许多年的玻璃')));
     assert.ok(!lines.some(line => line.includes('于倩')));
     assert.equal(run.g.flag('met'), true);
     run.g.scenes.school.update(run.g, 20);
@@ -342,7 +342,7 @@ test('older courage saves must visit the tower but keep their identity and drawe
   assert.doesNotMatch(run.dialogue.map(l => l.en).join(' '), /own name feels hidden/);
   run.finish('tower');
   assert.equal(run.g.flag('courage'), true);
-  assert.match(run.g.state.clues.find(c => c.id === 'alone').text.en, /speak to her/);
+  assert.match(run.g.state.clues.find(c => c.id === 'alone').text.en, /ask her name/);
   assert.doesNotMatch(run.dialogue.map(l => l.en).join(' '), /My name is Mu Yuding/);
 });
 
@@ -361,7 +361,12 @@ test('verses are gathered once each, and moments resolve to notebook entries', (
 
 test('dance hall reveals the stranger in sequence, then keeps its optional verse once', () => {
   const run = game();
+  run.use('bedroom', 'sewing');
+  const cash = run.g.flag('cashTaken');
   run.use('street', 'dance');
+  assert.match(run.dialogue.map(l => l.en).join(' '), /friend did not come/);
+  assert.equal(run.g.flag('cashTaken'), cash);
+  assert.equal(run.g.flag('towerChange'), false, 'the dance hall must not spend or break the tower fare');
   const shot = run.g.cinematic;
   assert.equal(shot.stage, 'dance');
   assert.equal(shot.beat, 'edge');

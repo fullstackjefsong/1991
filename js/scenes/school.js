@@ -8,12 +8,12 @@
     L('光，从她身后慢慢漫过来。漫过操场，漫过校门，漫过整个冬天。', 'Light spreads from behind her. Over the playground, the gate, the whole winter.'),
     L('我一直以为，自己在找回家的路。', 'All this time, I thought I was looking for the way home.'),
     L('原来我找的，从来不是一个地方。', 'But what I was looking for was never a place.'),
-    L('是几十年里，在人群中一次次下意识的回头。', 'It was decades of turning in crowds, never knowing who I hoped to see.'),
+    L('是一段还来不及懂得，就已经失去的年少。', 'It was a youth lost before I could understand it.'),
     L('就让我用无声的声音，歌唱你的名字。', 'Let me sing your name in a voice without sound.'),
-    L('就这么几十年都过去了，连我都沧桑了，又遇见了你。', 'And so the decades passed; even I grew weathered; and then I met you again.'),
-    L('她望着我。她的眼里，有和我一样漫长的等待。', 'She looks at me. In her eyes is the same long waiting.'),
+    L('那时的雪，那时的你，那时还不知道告别的我。', 'The snow of then, you as you were then, and the boy who did not yet know goodbye.'),
+    L('光越来越亮，她的身影也越来越淡。', 'The light grows brighter. Her figure grows fainter.'),
     L('我是风，你是柳絮。', 'I am the wind; you are the willow catkins.'),
-    L('我找到了。', 'I have found it.'),
+    L('有些冬天，只能这样再看一眼。', 'Some winters can only be seen again like this, once.'),
   ];
   const FIRST = 3, GAP = 5, FADE = 1.4, WHITE = 16, LAST_HOLD = 7;
   const LINE_AT = i => FIRST + i * GAP;
@@ -28,7 +28,7 @@
       ...G.verses.blackdot.lines,
       gg => gg.addVerse(gg, 'blackdot'),
       L('这一次，我没有转身走开。', 'This time, I do not turn away.'),
-      L('如果整个世界都不认识我，至少，我可以先告诉一个人自己的名字。', 'If nobody in this world knows me, I can begin by telling one person my name.'),
+      L('如果整个世界都不认识我，至少，我想在雪停之前，问一问她的名字。', 'If nobody in this world knows me, I still want to ask her name before the snow stops.'),
     ], () => {
       g.player.target = null; g.player.action = null; g.keys = {};
       g.cinematic = { time: 0, stage: 'opening', speaking: false };
@@ -46,7 +46,7 @@
       g.set('schoolVisited');
       g.say([
         L('校门后面是安静的操场。砖楼、旧篮板、冬天光秃秃的树。像来过，又像从来没来过。', 'Beyond the gate, a quiet playground. Brick buildings, old backboards, bare winter trees. Familiar, and somehow not.'),
-        L('操场那头，有个与我年纪相仿的女孩。她像是在等什么。我不由自主地想往那边走。', 'Across the playground stands a girl about my age. She seems to be waiting. Without knowing why, I want to walk toward her.'),
+        L('操场那头，有个与我年纪相仿的女孩。她站在冬天的光里，像一张没洗出来的旧照片。我不由自主地想往那边走。', 'Across the playground stands a girl about my age. In the winter light, she looks like an old photograph never developed. Without knowing why, I want to walk toward her.'),
         gg => gg.set('girlSeen'),
       ]);
     },
@@ -220,10 +220,10 @@
       if (shot.stage === 'opening' && shot.time >= 3 && !shot.speaking) {
         shot.speaking = true;
         g.say([
-          L('她抬起头。光从她身后的门缝里漫出来。那些忘记的、走失的，忽然都有了方向。', 'She lifts her head. Light spills from the doorway behind her. Everything forgotten, everything lost, suddenly has a direction.'),
-          L('我已经想起自己是谁。这一路，像是终于学会了怎样走到她面前。', 'I remember who I am now. This whole journey feels like learning, at last, how to reach her.'),
-          L('她轻声说：“我醒来的时候，也不知道自己为什么会在这里。可我总觉得，你会来。”', 'She says softly, "When I woke up, I did not know why I was here either. But somehow I felt you would come."'),
-          L('她停了一下，像也有一个遗失很久的字，正在慢慢想起。', 'She pauses, as though a word lost long ago is slowly coming back to her too.'),
+          L('她抬起头。光从她身后的门缝里漫出来。她离我很近，却像隔着许多年的玻璃。', 'She lifts her head. Light spills from the doorway behind her. She is close, yet seems to stand behind many years of glass.'),
+          L('我已经想起自己是谁。可走到她面前，才发现最想不起的，是那时候的自己。', 'I remember who I am now. Yet before her, what I cannot recall is who I was then.'),
+          L('她看着我，好像也努力想起什么，又像只是被一个陌生人叫住。', 'She looks at me as though trying to remember something, or as though she has only been stopped by a stranger.'),
+          L('她停了一下。嘴边呼出的白气，很快就散了。', 'She pauses. Her breath turns white, then is gone.'),
           L('我叫木于丁，你叫什么名字？', 'My name is Mu Yuding. What is your name?'),
           L('我叫于欠。', 'My name is Yu Qian.'),
         ], () => {

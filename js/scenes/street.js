@@ -162,7 +162,8 @@
           if (g.flag('danceSeen')) return g.say([L('楼上的彩灯还在转。慢四的旋律从窗缝里漏下来，我没有再上去。', 'The colored lights still turn upstairs. A slow foxtrot leaks through the window. I do not go up again.')]);
           g.say([
             L('菜行楼上的窗户透着暗红的光。慢四的拍子隔着玻璃，一下，一下。', 'Dim red light seeps from the windows above the market. Through the glass, the slow ballroom beat arrives one pulse at a time.'),
-            L('窄楼梯尽头贴着“凭票入场”。我买了一张薄薄的纸票，掀开厚棉门帘。', 'At the top of the narrow stairs: "Admission by ticket." I buy a flimsy paper ticket and lift the heavy padded curtain.'),
+            L('窄楼梯尽头贴着“凭票入场”。我手伸进口袋，又停住：那五块钱，得留着。', 'At the top of the narrow stairs: "Admission by ticket." My hand goes to my pocket, then stops. I need to keep that five yuan.'),
+            L('门口一个围毛线围巾的阿姨塞给我一张纸票：“同伴没来，票别糟践了。”我掀开厚棉门帘。', 'A woman in a knitted scarf presses a paper ticket into my hand. "My friend did not come. Do not let it go to waste." I lift the heavy padded curtain.'),
           ], () => {
             g.player.target = null; g.player.action = null; g.keys = {};
             g.cinematic = { stage: 'dance', time: 0, speaking: false, beat: 'edge' };

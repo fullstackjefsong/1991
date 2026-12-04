@@ -247,7 +247,7 @@
         id: 'view', name: L('观景窗 · 找一找那条路', 'Viewing window · look for the path'), x: 365, y: 120, w: 315, h: 245, walkX: 520, sfx: 'glass',
         use(g) {
           if (g.flag('quest_tower')) return g.say([
-            L('票还在口袋里。下面的城没有变，只是这一次，我知道该往哪儿走了。', 'The ticket is still in my pocket. The city below has not changed. This time I know which way to walk.'),
+            L('票还在口袋里。下面的城没有变，只是那条一起走过的路，已经找不到了。', 'The ticket is still in my pocket. The city below has not changed, but the path we walked together can no longer be found.'),
           ]);
           g.say([
             L('我把手放在冰凉的窗框上。第一次，整座沈阳像一张慢慢铺开的旧地图。', 'I rest my hand on the cold window frame. For the first time, all of Shenyang opens like an old map.'),
@@ -257,8 +257,8 @@
             L('两年前才建好的塔，把这座老城托得这么高。下面的人还在买菜、赶车，以为将来只会一天比一天好。', 'This two-year-old tower has lifted the old city so high. Below, people buy vegetables and catch buses, trusting that tomorrow will be better than today.'),
             L('我想从满城窗户里，找到她。可刚才绕过的长椅只剩一个小点，连我擦掉的那两块雪，也看不见了。', 'I try to find her among all those windows. The bench is only a speck. Even the two places I cleared of snow are gone.'),
             L('想起的不是脸。是并肩走路时，袖口偶尔碰在一起，谁也没有躲开。', 'What returns is not a face. It is our sleeves brushing as we walked, and neither of us moving away.'),
-            L('原来我一直记得怎么和她一起走，只是忘记了该怎样走到她面前。', 'I still know how to walk beside her. I have only forgotten how to walk up to her.'),
-            L('塔下没有等到的人，不一定已经走远。也许我该回去，向那个操场上的身影，说一句话。', 'The person I did not find below may not be far away. Perhaps I should go back, and say one thing to the figure in the playground.'),
+            L('原来我一直记得怎么和她一起走，却再也走不回那时候。', 'I still know how to walk beside her, yet I can never walk back to that time.'),
+            L('塔下没有等到的人，也许早就留在了某一年。可我还是想回到操场，问一问那个身影的名字。', 'The person I did not find below may have stayed behind in some other year. Still, I want to return to the playground and ask that figure her name.'),
           ], () => Q.complete(g, 'tower'));
         },
       },

@@ -1,6 +1,6 @@
 # 一九九一 · 1991
 
-A quiet, bilingual narrative adventure set in Shenyang, December 1991. An unnamed man wakes in an unfamiliar room with no memory of his name. The objects around him are foreign yet painfully familiar. By following ordinary conversations and small traces of everyday life, he discovers when he is, remembers himself, and finds the courage to approach someone who may be waiting for him.
+A quiet, bilingual narrative adventure set in Shenyang, December 1991. An unnamed man wakes in an unfamiliar room with no memory of his name. The objects around him are foreign yet painfully familiar. By following ordinary conversations and small traces of everyday life, he discovers when he is and remembers himself, in a mystery rooted in romance.
 
 **Play:** https://fullstackjefsong.github.io/1991/
 **Walkthrough / 攻略:** https://fullstackjefsong.github.io/1991/walkthrough.html
